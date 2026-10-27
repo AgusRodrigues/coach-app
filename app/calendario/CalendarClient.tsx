@@ -26,6 +26,7 @@ import {
   type ActionResult,
   type EventPatch,
 } from '@/lib/event-rules'
+import { useSessionSaves } from '@/components/SessionSaveProvider'
 import { createEvent, deleteEvent, updateEvent } from './actions'
 import { DayBlock, KINDS, NewEventForm, type CalComp, type CalEvent } from './parts'
 
@@ -117,7 +118,13 @@ export default function CalendarClient({
   const [shownEvents, applyChangeNow] = useOptimistic(events, applyChange)
 
   // ---- Datos indexados por dia ----
+  // Las sesiones registradas, mas las que se estan guardando por detras (ya se muestran como
+  // registradas; si el guardado falla, vuelven a aparecer como pendientes)
+  const { saves } = useSessionSaves()
   const doneByEvent = new Map<string, number | null>(doneEntries)
+  for (const save of saves) {
+    if (save.status !== 'error') doneByEvent.set(save.eventId, save.rpe)
+  }
   const doneIds = new Set(doneByEvent.keys())
 
   const byDay = new Map<string, CalEventDay[]>()
