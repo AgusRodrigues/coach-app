@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 import { createClient } from '@/utils/supabase/server'
 import { dayLabel, isoDateInTZ, mondayOf, timeInTZ } from '@/lib/dates'
-import SessionForm from './SessionForm'
+import SaveForm from './SessionForm'
 import TrackEfforts from './TrackEfforts'
 import GymEditor from './GymEditor'
 import { loadGymHistory } from '@/lib/gym-history'
@@ -104,7 +104,7 @@ async function SessionForm({
         <p className="rounded-lg bg-red-950 p-3 text-sm text-red-300">{error}</p>
       )}
 
-      <SessionForm
+      <SaveForm
         eventId={event.id}
         kind={event.kind}
         weekHref={`/calendario?vista=semana&semana=${mondayOf(date)}`}
@@ -275,7 +275,7 @@ async function SessionForm({
         <button className="w-full rounded-lg bg-brand p-4 text-lg font-medium text-on-brand">
           Guardar sesión
         </button>
-      </SessionForm>
+      </SaveForm>
 
       <Link
         href={`/calendario?semana=${mondayOf(date)}`}
