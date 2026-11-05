@@ -1,5 +1,6 @@
 import { createClient } from '@/utils/supabase/server'
 import { saveSessionToDb } from '@/lib/session-save'
+import { isSameSite } from '@/lib/same-site'
 
 // Recibe el guardado de una sesion. Es una ruta propia (y no una accion de formulario) a
 // proposito: el telefono manda el pedido y sigue navegando, y el guardado no depende de la
@@ -9,22 +10,6 @@ import { saveSessionToDb } from '@/lib/session-save'
 // reglas de seguridad por usuario (RLS) en cada consulta.
 
 const json = (body: unknown, status = 200) => Response.json(body, { status })
-
-// Defensa contra pedidos que vengan de otro sitio: solo se aceptan los de esta misma app.
-function isSameSite(request: Request): boolean {
-  const fetchSite = request.headers.get('sec-fetch-site')
-  if (fetchSite) return fetchSite === 'same-origin'
-
-  // Navegadores sin esa cabecera: se compara el origen con el host
-  const origin = request.headers.get('origin')
-  if (!origin) return true
-  const hosts = [request.headers.get('host'), request.headers.get('x-forwarded-host')]
-  try {
-    return hosts.includes(new URL(origin).host)
-  } catch {
-    return false
-  }
-}
 
 export async function POST(request: Request) {
   if (!isSameSite(request)) {

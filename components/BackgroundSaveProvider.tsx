@@ -10,43 +10,73 @@ import {
 import { useRouter } from 'next/navigation'
 import type { ActionResult } from '@/lib/event-rules'
 
-// Guarda las sesiones "Termine" por detras.
+// Guarda por detras lo que cargas en un formulario (una sesion, un check-in).
 //
-// Al tocar "Guardar sesion", la app te lleva al calendario en el acto y este componente (que
-// vive en toda la app, no en una pantalla) manda el pedido al servidor. Por eso el guardado
-// sigue aunque cambies de pantalla. Muestra un aviso arriba: guardando, listo, o el error.
-// Si falla por falta de conexion, conserva lo que cargaste y ofrece reintentar.
+// Al tocar "Guardar", la app te lleva a la pantalla siguiente en el acto, y este componente
+// (que vive en toda la app, no en una pantalla) manda el pedido al servidor. Por eso el
+// guardado sigue aunque cambies de pantalla. Muestra un aviso arriba: guardando, listo, o el
+// error. Si falla por falta de conexion, conserva lo que cargaste y ofrece reintentar.
+//
+// Para sumar otro tipo de guardado: agregar su tipo en SaveKind, su ruta en ENDPOINTS y sus
+// textos abajo.
+
+export type SaveKind = 'session' | 'checkin'
 
 type SaveStatus = 'saving' | 'saved' | 'error'
 
-export type SessionSave = {
+export type BackgroundSave = {
   id: string
-  eventId: string
-  rpe: number
+  kind: SaveKind
+  eventId?: string // solo las sesiones
+  rpe?: number // solo las sesiones
   status: SaveStatus
   message?: string
   canRetry?: boolean
   formData: FormData
 }
 
+type EnqueueInput =
+  | { kind: 'session'; eventId: string; rpe: number; formData: FormData }
+  | { kind: 'checkin'; formData: FormData }
+
 type Context = {
-  saves: SessionSave[]
-  enqueue: (input: { eventId: string; rpe: number; formData: FormData }) => void
+  saves: BackgroundSave[]
+  enqueue: (input: EnqueueInput) => void
 }
 
-const SessionSaveContext = createContext<Context>({ saves: [], enqueue: () => {} })
+const ENDPOINTS: Record<SaveKind, string> = {
+  session: '/api/sesion',
+  checkin: '/api/checkin',
+}
 
-export function useSessionSaves(): Context {
-  return useContext(SessionSaveContext)
+const TEXTS: Record<SaveKind, { saving: string; offline: string; expired: string }> = {
+  session: {
+    saving: 'Guardando tu sesión…',
+    offline:
+      'No se pudo conectar para guardar la sesión. Lo que cargaste se conserva: reintentá cuando tengas conexión.',
+    expired: 'Tu sesión venció. Volvé a ingresar y cargá la sesión de nuevo.',
+  },
+  checkin: {
+    saving: 'Guardando tu check-in…',
+    offline:
+      'No se pudo conectar para guardar el check-in. Lo que cargaste se conserva: reintentá cuando tengas conexión.',
+    expired: 'Tu sesión venció. Volvé a ingresar y hacé el check-in de nuevo.',
+  },
 }
 
 const SAVED_VISIBLE_MS = 4500
 
-export function SessionSaveProvider({ children }: { children: ReactNode }) {
-  const router = useRouter()
-  const [saves, setSaves] = useState<SessionSave[]>([])
+const BackgroundSaveContext = createContext<Context>({ saves: [], enqueue: () => {} })
 
-  const patch = useCallback((id: string, changes: Partial<SessionSave>) => {
+export function useBackgroundSaves(): Context {
+  return useContext(BackgroundSaveContext)
+}
+
+export function BackgroundSaveProvider({ children }: { children: ReactNode }) {
+  const router = useRouter()
+  const [saves, setSaves] = useState<BackgroundSave[]>([])
+
+  const patch = useCallback((id: string, changes: Partial<BackgroundSave>) => {
     setSaves((list) => list.map((s) => (s.id === id ? { ...s, ...changes } : s)))
   }, [])
 
@@ -55,11 +85,11 @@ export function SessionSaveProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const send = useCallback(
-    async (id: string, formData: FormData) => {
+    async (id: string, kind: SaveKind, formData: FormData) => {
       patch(id, { status: 'saving', message: undefined, canRetry: false })
 
       try {
-        const res = await fetch('/api/sesion', {
+        const res = await fetch(ENDPOINTS[kind], {
           method: 'POST',
           body: formData,
           keepalive: true, // el pedido sigue aunque cambies de pantalla
@@ -69,11 +99,7 @@ export function SessionSaveProvider({ children }: { children: ReactNode }) {
         // en vez de datos
         const isJson = res.headers.get('content-type')?.includes('application/json')
         if (res.redirected || !isJson) {
-          patch(id, {
-            status: 'error',
-            message: 'Tu sesión venció. Volvé a ingresar y cargá la sesión de nuevo.',
-            canRetry: false,
-          })
+          patch(id, { status: 'error', message: TEXTS[kind].expired, canRetry: false })
           return
         }
 
@@ -90,37 +116,35 @@ export function SessionSaveProvider({ children }: { children: ReactNode }) {
         }
       } catch {
         // Sin conexion: lo cargado se conserva y se puede reintentar
-        patch(id, {
-          status: 'error',
-          message:
-            'No se pudo conectar para guardar la sesión. Lo que cargaste se conserva: reintentá cuando tengas conexión.',
-          canRetry: true,
-        })
+        patch(id, { status: 'error', message: TEXTS[kind].offline, canRetry: true })
       }
     },
     [patch, remove, router]
   )
 
   const enqueue = useCallback(
-    (input: { eventId: string; rpe: number; formData: FormData }) => {
+    (input: EnqueueInput) => {
       const id = crypto.randomUUID()
-      setSaves((list) => [
-        ...list,
-        {
-          id,
-          eventId: input.eventId,
-          rpe: input.rpe,
-          status: 'saving',
-          formData: input.formData,
-        },
-      ])
-      void send(id, input.formData)
+      const save: BackgroundSave =
+        input.kind === 'session'
+          ? {
+              id,
+              kind: 'session',
+              eventId: input.eventId,
+              rpe: input.rpe,
+              status: 'saving',
+              formData: input.formData,
+            }
+          : { id, kind: 'checkin', status: 'saving', formData: input.formData }
+
+      setSaves((list) => [...list, save])
+      void send(id, input.kind, input.formData)
     },
     [send]
   )
 
   return (
-    <SessionSaveContext.Provider value={{ saves, enqueue }}>
+    <BackgroundSaveContext.Provider value={{ saves, enqueue }}>
       {children}
 
       {saves.length > 0 && (
@@ -138,7 +162,7 @@ export function SessionSaveProvider({ children }: { children: ReactNode }) {
               }`}
             >
               {s.status === 'saving' && (
-                <p className="font-medium">Guardando tu sesión…</p>
+                <p className="font-medium">{TEXTS[s.kind].saving}</p>
               )}
               {s.status === 'saved' && <p className="font-medium">✓ {s.message}</p>}
               {s.status === 'error' && (
@@ -148,7 +172,7 @@ export function SessionSaveProvider({ children }: { children: ReactNode }) {
                     {s.canRetry && (
                       <button
                         type="button"
-                        onClick={() => void send(s.id, s.formData)}
+                        onClick={() => void send(s.id, s.kind, s.formData)}
                         className="font-semibold underline"
                       >
                         Reintentar
@@ -164,6 +188,6 @@ export function SessionSaveProvider({ children }: { children: ReactNode }) {
           ))}
         </div>
       )}
-    </SessionSaveContext.Provider>
+    </BackgroundSaveContext.Provider>
   )
 }

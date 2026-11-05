@@ -3,7 +3,7 @@ import { Suspense } from 'react'
 import { Barlow_Condensed, Figtree } from 'next/font/google'
 import BottomNav from '@/components/BottomNav'
 import PwaSetup from '@/components/PwaSetup'
-import { SessionSaveProvider } from '@/components/SessionSaveProvider'
+import { BackgroundSaveProvider } from '@/components/BackgroundSaveProvider'
 import './globals.css'
 
 // Titulos y numeros grandes: condensada, de cartel de estadio
@@ -45,15 +45,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es" className={`${display.variable} ${body.variable}`}>
       <body className="antialiased">
-        {/* Envia por detras el guardado de las sesiones, aunque cambies de pantalla */}
-        <SessionSaveProvider>
+        {/* Envia por detras el guardado de sesiones y check-ins, aunque cambies de pantalla */}
+        <BackgroundSaveProvider>
           {children}
           <PwaSetup />
           {/* usePathname() necesita Suspense en rutas dinamicas */}
           <Suspense fallback={null}>
             <BottomNav />
           </Suspense>
-        </SessionSaveProvider>
+        </BackgroundSaveProvider>
       </body>
     </html>
   )

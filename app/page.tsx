@@ -6,6 +6,7 @@ import { createClient } from '@/utils/supabase/server'
 import { addDays, dayLabel, daysBetween, mondayOf, timeInTZ, todayISO } from '@/lib/dates'
 import { formatCs } from '@/lib/time'
 import { phaseFor } from '@/lib/season'
+import CheckinCard from '@/components/CheckinCard'
 
 type Ev = {
   id: string
@@ -232,29 +233,8 @@ async function Dashboard() {
         )}
       </section>
 
-      {/* Check-in */}
-      {hasCheckin ? (
-        <Link
-          href="/checkin"
-          className="flex items-center justify-between rounded-2xl bg-neutral-900 p-4 text-sm"
-        >
-          <span className="font-medium text-emerald-300">✓ Check-in de hoy hecho</span>
-          <span className="text-neutral-400">Editar</span>
-        </Link>
-      ) : (
-        <Link
-          href="/checkin"
-          className="flex items-center justify-between gap-3 rounded-2xl border border-brand bg-brand-soft p-4"
-        >
-          <div>
-            <p className="font-semibold">Check-in de la mañana</p>
-            <p className="text-sm text-neutral-400">Sueño, energía y dolor muscular. Son 10 segundos.</p>
-          </div>
-          <span className="shrink-0 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand">
-            Hacer
-          </span>
-        </Link>
-      )}
+      {/* Check-in: refleja al instante uno que se esta guardando por detras */}
+      <CheckinCard hasCheckin={hasCheckin} />
 
       {/* Molestias activas */}
       {painCount > 0 && (

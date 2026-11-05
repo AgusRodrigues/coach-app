@@ -3,7 +3,7 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { parseSessionForm } from '@/lib/session-rules'
-import { useSessionSaves } from '@/components/SessionSaveProvider'
+import { useBackgroundSaves } from '@/components/BackgroundSaveProvider'
 
 // Envuelve el formulario "Termine". Al guardar:
 //   1. valida en el telefono, con las MISMAS reglas que el servidor: si algo esta mal, lo marca
@@ -21,7 +21,7 @@ export default function SessionForm({
   children: ReactNode
 }) {
   const router = useRouter()
-  const { enqueue } = useSessionSaves()
+  const { enqueue } = useBackgroundSaves()
   const [error, setError] = useState<string | null>(null)
   const sent = useRef(false)
 
@@ -39,7 +39,7 @@ export default function SessionForm({
     }
 
     sent.current = true
-    enqueue({ eventId, rpe: parsed.data.rpe, formData })
+    enqueue({ kind: 'session', eventId, rpe: parsed.data.rpe, formData })
     router.push(weekHref)
   }
 

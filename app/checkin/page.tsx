@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { connection } from 'next/server'
 import { createClient } from '@/utils/supabase/server'
 import { dayLabel, todayISO } from '@/lib/dates'
-import { saveCheckin } from './actions'
+import SaveCheckinForm from './SaveCheckinForm'
 
 type Search = Promise<{ error?: string }>
 
@@ -85,7 +85,7 @@ async function CheckinForm({ searchParams }: { searchParams: Search }) {
         <p className="rounded-lg bg-red-950 p-3 text-sm text-red-300">{error}</p>
       )}
 
-      <form action={saveCheckin} className="space-y-6">
+      <SaveCheckinForm>
         <label className="block space-y-1">
           <span className="text-sm font-medium">¿Cuántas horas dormiste?</span>
           <input
@@ -142,7 +142,7 @@ async function CheckinForm({ searchParams }: { searchParams: Search }) {
         <button className="w-full rounded-lg bg-brand p-4 text-lg font-medium text-on-brand">
           {row ? 'Actualizar check-in' : 'Guardar check-in'}
         </button>
-      </form>
+      </SaveCheckinForm>
     </div>
   )
 }
