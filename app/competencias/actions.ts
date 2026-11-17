@@ -3,12 +3,11 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
-import { isValidISO, todayISO } from '@/lib/dates'
-import { parseTimeToCs } from '@/lib/time'
+import { todayISO } from '@/lib/dates'
+import { isCombined } from '@/lib/disciplines'
+import { parseCompetitionCreate, parseCompetitionResult } from '@/lib/competition-rules'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const DISCIPLINES = ['100m', '200m', 'otra']
-const IMPORTANCES = ['A', 'B', 'C']
 
 function back(kind: 'error' | 'message', text: string): never {
   redirect(`/competencias?${kind}=${encodeURIComponent(text)}`)
@@ -17,45 +16,27 @@ function back(kind: 'error' | 'message', text: string): never {
 function refresh() {
   revalidatePath('/competencias')
   revalidatePath('/calendario')
-}
-
-// Numero decimal ("1,5" o "1.5"); vacio -> null; invalido -> NaN
-function decimalOrNull(value: FormDataEntryValue | null): number | null {
-  const s = String(value ?? '').trim().replace(',', '.')
-  if (!s) return null
-  const n = Number(s)
-  return Number.isFinite(n) ? n : NaN
+  revalidatePath('/')
+  revalidatePath('/progreso')
 }
 
 export async function createCompetition(formData: FormData) {
   const supabase = await createClient()
 
-  const name = String(formData.get('name') ?? '').trim().slice(0, 80)
-  const date = String(formData.get('date') ?? '')
-  const discipline = String(formData.get('discipline') ?? '')
-  const importance = String(formData.get('importance') ?? '')
-  const goalRaw = String(formData.get('goal') ?? '').trim()
-  const notes = String(formData.get('notes') ?? '').trim() || null
-
-  if (!name) back('error', 'Poné el nombre de la competencia.')
-  if (!isValidISO(date)) back('error', 'La fecha no es válida.')
-  if (!DISCIPLINES.includes(discipline)) back('error', 'Elegí la prueba.')
-  if (!IMPORTANCES.includes(importance)) back('error', 'Elegí la importancia.')
-
-  let goalCs: number | null = null
-  if (goalRaw) {
-    goalCs = parseTimeToCs(goalRaw)
-    if (goalCs === null) back('error', 'El tiempo objetivo no es válido (ej: 10.85 o 22.40).')
-  }
+  // Las reglas (que prueba es valida, como se lee una marca) viven en lib/competition-rules.ts
+  const parsed = parseCompetitionCreate(formData)
+  if (!parsed.ok) back('error', parsed.error)
+  const d = parsed.data
 
   // user_id se completa solo con el usuario logueado (default auth.uid())
   const { error } = await supabase.from('competitions').insert({
-    event_date: date,
-    name,
-    discipline,
-    importance,
-    goal_time_cs: goalCs,
-    notes,
+    event_date: d.date,
+    name: d.name,
+    discipline: d.discipline,
+    discipline_label: d.label,
+    importance: d.importance,
+    goal_value: d.goal,
+    notes: d.notes,
   })
 
   if (error) back('error', 'No se pudo guardar la competencia.')
@@ -70,18 +51,10 @@ export async function saveResult(formData: FormData) {
   const id = String(formData.get('id') ?? '')
   if (!UUID.test(id)) back('error', 'Competencia no encontrada.')
 
-  const resultCs = parseTimeToCs(String(formData.get('result') ?? ''))
-  const wind = decimalOrNull(formData.get('wind'))
-
-  if (resultCs === null) back('error', 'El tiempo no es válido (ej: 10.85 o 22.40).')
-  if (wind !== null && (Number.isNaN(wind) || wind < -10 || wind > 10)) {
-    back('error', 'El viento tiene que estar entre -10 y 10 m/s.')
-  }
-
   // RLS: solo encuentra competencias propias
   const { data: comp } = await supabase
     .from('competitions')
-    .select('id, event_date')
+    .select('id, event_date, discipline')
     .eq('id', id)
     .maybeSingle()
 
@@ -90,15 +63,41 @@ export async function saveResult(formData: FormData) {
     back('error', 'Todavía no se corrió: el resultado se carga desde el día de la competencia.')
   }
 
+  // Se valida TODO antes de guardar nada
+  const parsed = parseCompetitionResult(formData, comp!.discipline)
+  if (!parsed.ok) back('error', parsed.error)
+  const { total, wind, events } = parsed.data
+
   const { error } = await supabase
     .from('competitions')
-    .update({
-      result_time_cs: resultCs,
-      wind_ms: wind === null ? null : Math.round(wind * 10) / 10,
-    })
+    .update({ result_value: total, wind_ms: wind })
     .eq('id', id)
 
   if (error) back('error', 'No se pudo guardar el resultado.')
+
+  // Combinadas: el resultado de cada prueba
+  if (isCombined(comp!.discipline)) {
+    if (events.length > 0) {
+      // upsert: si ya habia cargadas pruebas, se actualizan en vez de duplicarse
+      const { error: eventsError } = await supabase
+        .from('competition_events')
+        .upsert(
+          events.map((e) => ({ competition_id: id, ...e })),
+          { onConflict: 'competition_id,event_order' }
+        )
+      if (eventsError) {
+        refresh()
+        back('error', 'Se guardó el total, pero no se pudo guardar el resultado de cada prueba.')
+      }
+    }
+
+    // Las pruebas que se dejaron vacias al corregir se borran
+    let cleanup = supabase.from('competition_events').delete().eq('competition_id', id)
+    if (events.length > 0) {
+      cleanup = cleanup.not('event_order', 'in', `(${events.map((e) => e.event_order).join(',')})`)
+    }
+    await cleanup
+  }
 
   refresh()
   back('message', 'Resultado guardado.')
@@ -110,6 +109,7 @@ export async function deleteCompetition(formData: FormData) {
   const id = String(formData.get('id') ?? '')
   if (!UUID.test(id)) back('error', 'Competencia no encontrada.')
 
+  // Las pruebas de una combinada se borran solas junto con la competencia
   const { error } = await supabase.from('competitions').delete().eq('id', id)
   if (error) back('error', 'No se pudo eliminar la competencia.')
 

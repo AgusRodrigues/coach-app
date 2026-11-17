@@ -92,7 +92,7 @@ async function CalendarContent({ searchParams }: { searchParams: Params }) {
         'calendario: competencias',
         supabase
           .from('competitions')
-          .select('id, name, discipline, importance, event_date')
+          .select('id, name, discipline, discipline_label, importance, event_date')
           .gte('event_date', from)
           .lt('event_date', to)
           .order('event_date')

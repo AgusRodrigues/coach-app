@@ -164,13 +164,13 @@ export function parseSessionForm(fd: FormData, eventKind: string): ParsedSession
       // Una fila sin tiempo se ignora
       if (!times[i].trim()) continue
 
-      const distance = intIn(distances[i] ?? '', 10, 1000)
+      const distance = intIn(distances[i] ?? '', 10, 10000)
       const timeCs = parseTimeToCs(times[i])
       const restMin = decimalOrNull(rests[i] ?? null)
       const wind = decimalOrNull(winds[i] ?? null)
 
       if (distance === null) {
-        return bad(`Fila ${i + 1}: la distancia tiene que estar entre 10 y 1000 m.`)
+        return bad(`Fila ${i + 1}: la distancia tiene que estar entre 10 y 10000 m.`)
       }
       if (timeCs === null) {
         return bad(`Fila ${i + 1}: el tiempo no es válido (ej: 10.85 o 1:02.30).`)

@@ -74,7 +74,7 @@ export default function TrackEfforts({ defaultDistance }: { defaultDistance: num
                 inputMode="numeric"
                 name="e_distance"
                 min="10"
-                max="1000"
+                max="10000"
                 value={row.distance}
                 onChange={(e) => update(row.id, 'distance', e.target.value)}
                 required={row.time.trim() !== ''}

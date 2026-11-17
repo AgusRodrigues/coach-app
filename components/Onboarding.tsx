@@ -306,7 +306,7 @@ const SLIDES: Slide[] = [
   {
     id: 'competencias',
     title: 'Apuntá a tu competencia',
-    body: 'Cargá tus competencias con el tiempo objetivo. Ves cuántos días faltan, en qué fase de la temporada estás y cuáles son tus mejores marcas.',
+    body: 'Cargá tus competencias con la marca objetivo, sea un tiempo, una distancia o unos puntos. Ves cuántos días faltan, en qué fase de la temporada estás y cuáles son tus mejores marcas.',
     bullets: ['Un viento a favor mayor a 2,0 m/s se marca como no homologable'],
     art: <ArtCompetition />,
   },

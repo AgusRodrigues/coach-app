@@ -14,6 +14,7 @@ import {
 } from 'recharts'
 import { addDays, shortDate } from '@/lib/dates'
 import { formatCs } from '@/lib/time'
+import { formatMarkWithUnit, isBetterMark, isLegalWind, type MarkType } from '@/lib/disciplines'
 import type { ProgressData, StrengthPoint, TrackPoint } from '@/lib/progress'
 
 type RangeKey = '3m' | '6m' | '1y' | 'all'
@@ -159,7 +160,7 @@ function TrackCard({
 
       <p className="text-sm text-neutral-300">
         Mejor marca:{' '}
-        <span className="font-semibold text-white">{formatCs(best.cs)} s</span>{' '}
+        <span className="font-semibold text-neutral-100">{formatCs(best.cs)} s</span>{' '}
         <span className="text-neutral-500">({shortDate(best.date)})</span>
         {best.wind !== null && (
           <span className="text-neutral-500">
@@ -192,7 +193,7 @@ function TrackCard({
               />
               <YAxis
                 domain={['auto', 'auto']}
-                tickFormatter={(v: number) => v.toFixed(2)}
+                tickFormatter={(v: number) => formatCs(Math.round(v * 100))}
                 tick={tickStyle}
                 stroke={AXIS}
                 width={52}
@@ -208,6 +209,142 @@ function TrackCard({
               />
             </LineChart>
           </ChartBox>
+      )}
+    </Card>
+  )
+}
+
+function CompTooltip({
+  active,
+  payload,
+  type,
+}: {
+  active?: boolean
+  payload?: ReadonlyArray<{ payload?: { date: string; value: number; wind: number | null } }>
+  type: MarkType
+}) {
+  const p = payload?.[0]?.payload
+  if (!active || !p) return null
+  return (
+    <div className="rounded-lg border border-neutral-700 bg-neutral-900 p-2 text-xs text-neutral-100">
+      <p className="font-medium">{shortDate(p.date)}</p>
+      <p>{formatMarkWithUnit(type, p.value)}</p>
+      {p.wind !== null && (
+        <p className="text-neutral-400">
+          Viento {p.wind > 0 ? '+' : ''}
+          {p.wind} m/s
+        </p>
+      )}
+    </div>
+  )
+}
+
+// Resultados en competencia, por prueba. Cada punto es una competencia.
+function CompetitionCard({
+  competitions,
+  cutoff,
+}: {
+  competitions: ProgressData['competitions']
+  cutoff: string | null
+}) {
+  const [selected, setSelected] = useState<string | null>(null)
+
+  if (competitions.length === 0) {
+    return (
+      <Card title="Competencias">
+        <Empty text="Todavía no cargaste resultados de competencias." />
+      </Card>
+    )
+  }
+
+  const current = competitions.find((c) => c.key === selected) ?? competitions[0]
+  const type = current.type
+  const visible = current.points.filter((p) => cutoff === null || p.date >= cutoff)
+
+  // Mejor marca de toda la historia (no depende del periodo). Con viento a favor mayor a 2,0 m/s
+  // la marca no es homologable y no cuenta.
+  const legal = current.points.filter((p) => !current.wind || isLegalWind(p.wind))
+  const best =
+    legal.length > 0
+      ? legal.reduce((b, p) => (isBetterMark(type, p.value, b.value) ? p : b), legal[0])
+      : null
+
+  // Tiempos y distancias se grafican en segundos y metros; los puntos, tal cual
+  const data = visible.map((p) => ({
+    t: ts(p.date),
+    y: type === 'points' ? p.value : p.value / 100,
+    ...p,
+  }))
+
+  const tick = (v: number) =>
+    type === 'time' ? formatCs(Math.round(v * 100)) : type === 'distance' ? v.toFixed(2) : String(Math.round(v))
+
+  return (
+    <Card
+      title="Competencias"
+      subtitle={`Resultado de cada competencia. ${type === 'time' ? 'Más bajo es mejor.' : 'Más alto es mejor.'}`}
+    >
+      {competitions.length > 1 && (
+        <div className="flex flex-wrap gap-2">
+          {competitions.map((c) => (
+            <button
+              key={c.key}
+              type="button"
+              aria-pressed={c.key === current.key}
+              onClick={() => setSelected(c.key)}
+              className={`rounded-full border px-4 py-1.5 text-sm ${
+                c.key === current.key
+                  ? 'border-brand bg-brand text-on-brand'
+                  : 'border-neutral-600 text-neutral-200'
+              }`}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {best && (
+        <p className="text-sm text-neutral-300">
+          Mejor marca:{' '}
+          <span className="font-semibold text-neutral-100">{formatMarkWithUnit(type, best.value)}</span>{' '}
+          <span className="text-neutral-500">({shortDate(best.date)})</span>
+        </p>
+      )}
+
+      {data.length === 0 ? (
+        <Empty text="Sin datos en este período." />
+      ) : (
+        <ChartBox height={224}>
+          <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
+            <CartesianGrid stroke={GRID} vertical={false} />
+            <XAxis
+              dataKey="t"
+              type="number"
+              scale="time"
+              domain={['dataMin', 'dataMax']}
+              tickFormatter={tickDate}
+              tick={tickStyle}
+              stroke={AXIS}
+            />
+            <YAxis
+              domain={['auto', 'auto']}
+              tickFormatter={tick}
+              tick={tickStyle}
+              stroke={AXIS}
+              width={56}
+            />
+            <Tooltip content={<CompTooltip type={type} />} />
+            <Line
+              type="monotone"
+              dataKey="y"
+              stroke="var(--gold)"
+              strokeWidth={2}
+              dot={{ r: 4 }}
+              isAnimationActive={false}
+            />
+          </LineChart>
+        </ChartBox>
       )}
     </Card>
   )
@@ -544,6 +681,7 @@ export default function ProgressCharts({
       </div>
 
       <TrackCard track={data.track} cutoff={cutoff} />
+      <CompetitionCard competitions={data.competitions} cutoff={cutoff} />
       <LoadCard weeklyLoad={data.weeklyLoad} cutoff={cutoff} />
       <StrengthCard strength={data.strength} cutoff={cutoff} />
       <RecoveryCard checkins={data.checkins} cutoff={cutoff} />

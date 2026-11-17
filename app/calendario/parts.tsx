@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { dayLabel, timeInTZ } from '@/lib/dates'
+import { disciplineLabel } from '@/lib/disciplines'
 
 // Los formularios no llaman al servidor directamente: reciben funciones del calendario, que
 // primero muestran el cambio al instante y despues lo guardan (ver CalendarClient).
@@ -20,6 +21,7 @@ export type CalComp = {
   id: string
   name: string
   discipline: string
+  discipline_label: string | null
   importance: string
   event_date: string
 }
@@ -122,7 +124,7 @@ export function DayBlock({
           className="mb-2 block rounded-xl border border-amber-700 bg-amber-950/50 p-3 text-sm font-medium text-amber-200"
         >
           🏁 {c.name}
-          {c.discipline !== 'otra' && `, ${c.discipline.replace('m', ' m')}`}
+          {`, ${disciplineLabel(c.discipline, c.discipline_label)}`}
           {`, importancia ${c.importance}`}
         </Link>
       ))}

@@ -1,8 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { addDays, isoDateInTZ, mondayOf, todayISO } from '@/lib/dates'
+import { disciplineLabel, isCustom, markTypeOf, usesWind, type MarkType } from '@/lib/disciplines'
 
 export type TrackPoint = { date: string; cs: number; wind: number | null }
 export type StrengthPoint = { date: string; load: number; reps: number }
+export type CompPoint = { date: string; value: number; wind: number | null }
 
 export type ProgressData = {
   // Mejor tiempo de cada dia, por distancia (la mas entrenada primero)
@@ -18,6 +20,16 @@ export type ProgressData = {
     soreness: number | null
   }[]
   weight: { date: string; kg: number }[]
+  // Resultados en competencia, por prueba (la mas competida primero). El valor esta en la unidad
+  // de la prueba: centesimas (tiempo), centimetros (distancia) o puntos.
+  competitions: {
+    key: string
+    label: string
+    discipline: string
+    type: MarkType
+    wind: boolean // la prueba mide el viento
+    points: CompPoint[]
+  }[]
 }
 
 const PAGE_SIZE = 1000
@@ -76,8 +88,16 @@ type CheckinRow = {
 
 type WeightRow = { measured_on: string; weight_kg: number | string | null }
 
+type CompRow = {
+  event_date: string
+  discipline: string
+  discipline_label: string | null
+  result_value: number | null
+  wind_ms: number | string | null
+}
+
 export async function loadProgress(supabase: SupabaseClient): Promise<ProgressData> {
-  const [efforts, sessions, sets, checkins, weights] = await Promise.all([
+  const [efforts, sessions, sets, checkins, weights, compRows] = await Promise.all([
     fetchAll<EffortRow>((from, to) =>
       supabase
         .from('track_efforts')
@@ -112,6 +132,14 @@ export async function loadProgress(supabase: SupabaseClient): Promise<ProgressDa
       supabase
         .from('body_measurements')
         .select('id, measured_on, weight_kg')
+        .order('id')
+        .range(from, to)
+    ),
+    fetchAll<CompRow>((from, to) =>
+      supabase
+        .from('competitions')
+        .select('id, event_date, discipline, discipline_label, result_value, wind_ms')
+        .not('result_value', 'is', null)
         .order('id')
         .range(from, to)
     ),
@@ -223,5 +251,37 @@ export async function loadProgress(supabase: SupabaseClient): Promise<ProgressDa
     .sort((a, b) => a[0].localeCompare(b[0]))
     .map(([date, kg]) => ({ date, kg }))
 
-  return { track, weeklyLoad, strength, checkins: checkinList, weight }
+  // ---- Competencias: una serie por prueba ("otra prueba" se separa por el nombre que le puso) ----
+  const compMap = new Map<
+    string,
+    { label: string; discipline: string; points: CompPoint[] }
+  >()
+  for (const c of compRows) {
+    if (c.result_value === null) continue
+    const key = isCustom(c.discipline) ? `${c.discipline}:${c.discipline_label ?? ''}` : c.discipline
+    const entry = compMap.get(key) ?? {
+      label: disciplineLabel(c.discipline, c.discipline_label),
+      discipline: c.discipline,
+      points: [],
+    }
+    entry.points.push({
+      date: c.event_date,
+      value: c.result_value,
+      wind: c.wind_ms === null ? null : Number(c.wind_ms),
+    })
+    compMap.set(key, entry)
+  }
+
+  const competitions = [...compMap.entries()]
+    .sort((a, b) => b[1].points.length - a[1].points.length)
+    .map(([key, e]) => ({
+      key,
+      label: e.label,
+      discipline: e.discipline,
+      type: markTypeOf(e.discipline),
+      wind: usesWind(e.discipline),
+      points: [...e.points].sort((a, b) => a.date.localeCompare(b.date)),
+    }))
+
+  return { track, weeklyLoad, strength, checkins: checkinList, weight, competitions }
 }

@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
 import { createClient } from '@/utils/supabase/server'
 import { addDays, dayLabel, daysBetween, mondayOf, timeInTZ, todayISO } from '@/lib/dates'
-import { formatCs } from '@/lib/time'
+import { disciplineLabel, formatMarkWithUnit, markTypeOf } from '@/lib/disciplines'
 import { phaseFor } from '@/lib/season'
 import CheckinCard from '@/components/CheckinCard'
 
@@ -23,7 +23,8 @@ type Comp = {
   discipline: string
   importance: string
   event_date: string
-  goal_time_cs: number | null
+  goal_value: number | null
+  discipline_label: string | null
 }
 
 const KIND_LABEL: Record<string, string> = {
@@ -32,12 +33,6 @@ const KIND_LABEL: Record<string, string> = {
   daily_life: 'Vida diaria',
   competition: 'Competencia',
   other: 'Otro',
-}
-
-const DISCIPLINE: Record<string, string> = {
-  '100m': '100 m',
-  '200m': '200 m',
-  otra: 'Otra prueba',
 }
 
 // Todo lo que lee sesion o datos va dentro de Suspense, y empieza con connection()
@@ -71,7 +66,7 @@ async function Dashboard() {
       .is('resolved_on', null),
     supabase
       .from('competitions')
-      .select('id, name, discipline, importance, event_date, goal_time_cs')
+      .select('id, name, discipline, discipline_label, importance, event_date, goal_value')
       .gte('event_date', today)
       .order('event_date')
       .limit(20),
@@ -157,14 +152,14 @@ async function Dashboard() {
 
             <p className="mt-4 text-lg font-semibold leading-tight">{target.name}</p>
             <p className="text-sm capitalize opacity-90">
-              {DISCIPLINE[target.discipline] ?? target.discipline}, {dayLabel(target.event_date)}
+              {disciplineLabel(target.discipline, target.discipline_label)}, {dayLabel(target.event_date)}
             </p>
 
             <div className="mt-4 flex flex-wrap gap-2 text-sm">
               <span className="rounded-full bg-black/30 px-3 py-1">{phase.name}</span>
-              {target.goal_time_cs !== null && (
+              {target.goal_value !== null && (
                 <span className="rounded-full bg-black/30 px-3 py-1">
-                  Objetivo {formatCs(target.goal_time_cs)} s
+                  Objetivo {formatMarkWithUnit(markTypeOf(target.discipline), target.goal_value)}
                 </span>
               )}
             </div>
