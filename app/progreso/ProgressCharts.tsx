@@ -41,7 +41,7 @@ const isoOf = (t: number) => new Date(t).toISOString().slice(0, 10)
 const tickDate = (t: number) => shortDate(isoOf(t))
 
 const selectClass =
-  'w-full rounded-lg border border-neutral-700 bg-neutral-800 p-3 text-neutral-100'
+  'field'
 
 function Card({
   title,
@@ -53,10 +53,10 @@ function Card({
   children: React.ReactNode
 }) {
   return (
-    <section className="space-y-3 rounded-xl bg-neutral-900 p-4">
+    <section className="card space-y-3">
       <div>
-        <h2 className="font-medium">{title}</h2>
-        {subtitle && <p className="text-xs text-neutral-500">{subtitle}</p>}
+        <h2 className="card-title">{title}</h2>
+        {subtitle && <p className="text-sm text-neutral-400">{subtitle}</p>}
       </div>
       {children}
     </section>
@@ -64,7 +64,7 @@ function Card({
 }
 
 function Empty({ text }: { text: string }) {
-  return <p className="rounded-lg bg-neutral-950 p-4 text-sm text-neutral-500">{text}</p>
+  return <p className="card-inset p-4 text-sm text-neutral-500">{text}</p>
 }
 
 // Contenedor con altura fija en pixeles: no depende de clases ni de porcentajes,
@@ -95,7 +95,7 @@ function TrackTooltip({
   const p = payload?.[0]?.payload
   if (!active || !p) return null
   return (
-    <div className="rounded-lg border border-neutral-700 bg-neutral-900 p-2 text-xs text-neutral-100">
+    <div className="rounded-xl border border-neutral-700 bg-neutral-900 p-2.5 text-sm text-neutral-100">
       <p className="font-medium">{shortDate(p.date)}</p>
       <p>{formatCs(p.cs)} s</p>
       {p.wind !== null && (
@@ -226,7 +226,7 @@ function CompTooltip({
   const p = payload?.[0]?.payload
   if (!active || !p) return null
   return (
-    <div className="rounded-lg border border-neutral-700 bg-neutral-900 p-2 text-xs text-neutral-100">
+    <div className="rounded-xl border border-neutral-700 bg-neutral-900 p-2.5 text-sm text-neutral-100">
       <p className="font-medium">{shortDate(p.date)}</p>
       <p>{formatMarkWithUnit(type, p.value)}</p>
       {p.wind !== null && (

@@ -37,7 +37,7 @@ export default function SaveCheckinForm({ children }: { children: ReactNode }) {
   return (
     <form onSubmit={onSubmit} className="space-y-6">
       {error && (
-        <p role="alert" className="rounded-xl bg-red-950 p-3 text-sm text-red-300">
+        <p role="alert" className="alert alert-error">
           {error}
         </p>
       )}

@@ -84,7 +84,7 @@ type Props = {
 const WEEKDAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
 
 const arrowClass =
-  'flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 text-lg'
+  'flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 text-lg'
 
 // Direccion equivalente a un estado: sirve para el enlace, para recargar y para volver
 // despues de guardar algo.
@@ -351,7 +351,7 @@ export default function CalendarClient({
                 prefetch={false}
                 href={hrefFor(goToday)}
                 onClick={soft(goToday)}
-                className="text-xs text-brand-fg underline"
+                className="inline-block py-2 text-sm text-brand-fg underline"
               >
                 Ir a este mes
               </Link>
@@ -387,7 +387,7 @@ export default function CalendarClient({
                 prefetch={false}
                 href={hrefFor(goToday)}
                 onClick={soft(goToday)}
-                className="text-xs text-brand-fg underline"
+                className="inline-block py-2 text-sm text-brand-fg underline"
               >
                 Ir a esta semana
               </Link>
@@ -419,11 +419,11 @@ export default function CalendarClient({
             : null)
         if (!shown) return null
         return shown.kind === 'error' ? (
-          <p role="alert" className="rounded-xl bg-red-950 p-3 text-sm text-red-300">
+          <p role="alert" className="alert alert-error">
             {shown.text}
           </p>
         ) : (
-          <p role="status" className="rounded-xl bg-emerald-950 p-3 text-sm text-emerald-300">
+          <p role="status" className="alert alert-ok">
             {shown.text}
           </p>
         )
@@ -434,7 +434,7 @@ export default function CalendarClient({
       {isMonth ? (
         <>
           {/* Grilla mensual: tocar un dia cambia el detalle al instante */}
-          <section className="rounded-2xl bg-neutral-900 p-3" aria-label={monthLabel(viewMonth)}>
+          <section className="card p-3" aria-label={monthLabel(viewMonth)}>
             <div className="mb-1 grid grid-cols-7 text-center text-xs font-medium text-neutral-500">
               {WEEKDAYS.map((w, i) => (
                 <span key={i}>{w}</span>

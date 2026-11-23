@@ -29,7 +29,7 @@ const typeLabel: Record<string, string> = Object.fromEntries(
 )
 
 const inputClass =
-  'w-full rounded-lg border border-neutral-700 bg-neutral-800 p-3 text-neutral-100'
+  'field'
 
 // Criterio de aviso: dolor agudo, intensidad alta o que dura una semana o mas
 function needsAttention(p: PainRow, days: number): boolean {
@@ -101,15 +101,15 @@ async function MolestiasContent({ searchParams }: { searchParams: Search }) {
   return (
     <div className="space-y-5">
       {error && (
-        <p className="rounded-lg bg-red-950 p-3 text-sm text-red-300">{error}</p>
+        <p className="alert alert-error">{error}</p>
       )}
       {message && (
-        <p className="rounded-lg bg-emerald-950 p-3 text-sm text-emerald-300">
+        <p className="alert alert-ok">
           {message}
         </p>
       )}
       {dbError && (
-        <p className="rounded-lg bg-red-950 p-3 text-sm text-red-300">
+        <p className="alert alert-error">
           Error al cargar las molestias: {dbError.message}
         </p>
       )}
@@ -121,11 +121,11 @@ async function MolestiasContent({ searchParams }: { searchParams: Search }) {
 
       {/* Activas */}
       <section className="space-y-3">
-        <h2 className="font-medium">Activas ({active.length})</h2>
+        <h2 className="section-title">Activas ({active.length})</h2>
 
         {active.length === 0 ? (
-          <p className="rounded-xl bg-neutral-900 p-4 text-sm text-neutral-500">
-            No tenés molestias activas. 👏
+          <p className="card text-sm text-neutral-500">
+            No tenés molestias activas.
           </p>
         ) : (
           active.map((p) => {
@@ -163,7 +163,7 @@ async function MolestiasContent({ searchParams }: { searchParams: Search }) {
 
                 <form action={resolvePain}>
                   <input type="hidden" name="id" value={p.id} />
-                  <button className="w-full rounded-lg bg-brand p-3 font-medium text-on-brand">
+                  <button className="btn btn-primary">
                     Marcar resuelta
                   </button>
                 </form>
@@ -173,7 +173,7 @@ async function MolestiasContent({ searchParams }: { searchParams: Search }) {
                   <div className="mt-3 space-y-3">
                     <form action={updatePain} className="flex items-end gap-2">
                       <input type="hidden" name="id" value={p.id} />
-                      <label className="min-w-0 flex-1 space-y-1 text-xs text-neutral-400">
+                      <label className="min-w-0 flex-1 space-y-1.5 text-sm text-neutral-300">
                         <span>Intensidad actual (0 a 10)</span>
                         <input
                           type="number"
@@ -185,14 +185,14 @@ async function MolestiasContent({ searchParams }: { searchParams: Search }) {
                           className={inputClass}
                         />
                       </label>
-                      <button className="rounded-lg border border-neutral-600 px-4 py-3">
+                      <button className="btn btn-secondary btn-sm">
                         Guardar
                       </button>
                     </form>
 
                     <form action={deletePain}>
                       <input type="hidden" name="id" value={p.id} />
-                      <button className="text-red-400">Eliminar (fue un error)</button>
+                      <button className="link-danger">Eliminar (fue un error)</button>
                     </form>
                   </div>
                 </details>
@@ -204,8 +204,8 @@ async function MolestiasContent({ searchParams }: { searchParams: Search }) {
 
       {/* Recurrentes */}
       {recurring.length > 0 && (
-        <section className="space-y-2 rounded-xl bg-neutral-900 p-4">
-          <h2 className="font-medium">Zonas que se repiten</h2>
+        <section className="card space-y-2">
+          <h2 className="card-title">Zonas que se repiten</h2>
           <ul className="space-y-1 text-sm">
             {recurring.map((r) => (
               <li key={r.zone} className="text-neutral-300">
@@ -223,7 +223,7 @@ async function MolestiasContent({ searchParams }: { searchParams: Search }) {
       )}
 
       {/* Nueva molestia */}
-      <details className="rounded-xl bg-neutral-900 p-4">
+      <details className="card">
         <summary className="cursor-pointer font-medium">+ Registrar molestia</summary>
 
         <form action={createPain} className="mt-4 space-y-3">
@@ -247,7 +247,7 @@ async function MolestiasContent({ searchParams }: { searchParams: Search }) {
           </select>
 
           <div className="grid grid-cols-2 gap-3">
-            <label className="space-y-1 text-xs text-neutral-400">
+            <label className="space-y-1.5 text-sm text-neutral-300">
               <span>Intensidad (0 a 10)</span>
               <input
                 type="number"
@@ -260,7 +260,7 @@ async function MolestiasContent({ searchParams }: { searchParams: Search }) {
                 className={inputClass}
               />
             </label>
-            <label className="space-y-1 text-xs text-neutral-400">
+            <label className="space-y-1.5 text-sm text-neutral-300">
               <span>Desde</span>
               <input
                 type="date"
@@ -280,7 +280,7 @@ async function MolestiasContent({ searchParams }: { searchParams: Search }) {
             className={inputClass}
           />
 
-          <button className="w-full rounded-lg bg-brand p-3 font-medium text-on-brand">
+          <button className="btn btn-primary">
             Guardar molestia
           </button>
         </form>
@@ -289,12 +289,12 @@ async function MolestiasContent({ searchParams }: { searchParams: Search }) {
       {/* Historial */}
       {resolved.length > 0 && (
         <section className="space-y-2">
-          <h2 className="font-medium">Historial</h2>
+          <h2 className="section-title">Historial</h2>
           <ul className="space-y-2">
             {resolved.map((p) => {
               const days = Math.max(0, daysBetween(p.reported_on, p.resolved_on as string))
               return (
-                <li key={p.id} className="rounded-xl bg-neutral-900 p-3 text-sm">
+                <li key={p.id} className="card p-3 text-sm">
                   <p className="font-medium">{labelOf(p.zone_code)}</p>
                   <p className="text-neutral-400">
                     {typeLabel[p.pain_type] ?? p.pain_type} · intensidad {p.intensity}/10
@@ -317,8 +317,8 @@ export default function MolestiasPage({ searchParams }: { searchParams: Search }
   return (
     <main className="app-main">
       <div className="mx-auto max-w-md space-y-4">
-        <Link href="/" className="text-sm text-neutral-400">
-          ← Inicio
+        <Link href="/mas" className="inline-block py-2 text-sm text-neutral-400">
+          ← Más
         </Link>
         <h1 className="font-display text-4xl font-bold">Molestias</h1>
 

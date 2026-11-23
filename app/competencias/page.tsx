@@ -22,6 +22,7 @@ import {
 } from '@/lib/disciplines'
 import { deleteCompetition, saveResult } from './actions'
 import NewCompetitionForm from './NewCompetitionForm'
+import { MedalIcon } from '@/components/icons'
 
 type Search = Promise<{ error?: string; message?: string }>
 
@@ -54,7 +55,7 @@ const IMPORTANCE_BADGE: Record<string, string> = {
 }
 
 const inputClass =
-  'w-full rounded-lg border border-neutral-700 bg-neutral-800 p-3 text-neutral-100'
+  'field'
 
 function windText(w: number | string | null): string | null {
   if (w === null) return null
@@ -82,7 +83,7 @@ function ResultFields({ comp }: { comp: Comp }) {
   if (!isCombined(comp.discipline)) {
     return (
       <div className={usesWind(comp.discipline) ? 'grid grid-cols-2 gap-3' : 'grid gap-3'}>
-        <label className="space-y-1 text-xs text-neutral-400">
+        <label className="space-y-1.5 text-sm text-neutral-300">
           <span>{markFieldLabel(type)}</span>
           <input
             name="result"
@@ -97,7 +98,7 @@ function ResultFields({ comp }: { comp: Comp }) {
         </label>
 
         {usesWind(comp.discipline) && (
-          <label className="space-y-1 text-xs text-neutral-400">
+          <label className="space-y-1.5 text-sm text-neutral-300">
             <span>Viento (m/s)</span>
             <input
               type="number"
@@ -122,7 +123,7 @@ function ResultFields({ comp }: { comp: Comp }) {
 
   return (
     <div className="space-y-3">
-      <label className="block space-y-1 text-xs text-neutral-400">
+      <label className="block space-y-1.5 text-sm text-neutral-300">
         <span>Puntos totales</span>
         <input
           name="result"
@@ -144,12 +145,12 @@ function ResultFields({ comp }: { comp: Comp }) {
       {events.map((ev, i) => {
         const row = byOrder.get(i + 1)
         return (
-          <div key={ev.code} className="space-y-2 rounded-xl bg-neutral-950 p-3">
+          <div key={ev.code} className="card-inset space-y-2">
             <p className="text-sm font-medium">
               {i + 1}. {ev.label}
             </p>
             <div className={ev.wind ? 'grid grid-cols-3 gap-2' : 'grid grid-cols-2 gap-2'}>
-              <label className="space-y-1 text-xs text-neutral-400">
+              <label className="space-y-1.5 text-sm text-neutral-300">
                 <span>{markFieldLabel(ev.type)}</span>
                 <input
                   name={`ev_mark_${i}`}
@@ -165,7 +166,7 @@ function ResultFields({ comp }: { comp: Comp }) {
               </label>
 
               {ev.wind && (
-                <label className="space-y-1 text-xs text-neutral-400">
+                <label className="space-y-1.5 text-sm text-neutral-300">
                   <span>Viento</span>
                   <input
                     type="number"
@@ -180,7 +181,7 @@ function ResultFields({ comp }: { comp: Comp }) {
                 </label>
               )}
 
-              <label className="space-y-1 text-xs text-neutral-400">
+              <label className="space-y-1.5 text-sm text-neutral-300">
                 <span>Puntos</span>
                 <input
                   name={`ev_points_${i}`}
@@ -278,19 +279,19 @@ async function CompetenciasContent({ searchParams }: { searchParams: Search }) {
 
   return (
     <div className="space-y-5">
-      {error && <p className="rounded-lg bg-red-950 p-3 text-sm text-red-300">{error}</p>}
+      {error && <p className="alert alert-error">{error}</p>}
       {message && (
-        <p className="rounded-lg bg-emerald-950 p-3 text-sm text-emerald-300">{message}</p>
+        <p className="alert alert-ok">{message}</p>
       )}
       {dbError && (
-        <p className="rounded-lg bg-red-950 p-3 text-sm text-red-300">
+        <p className="alert alert-error">
           Error al cargar las competencias: {dbError.message}
         </p>
       )}
 
       {/* Fase de la temporada */}
       {mainTarget && phase ? (
-        <section className="space-y-2 rounded-xl bg-neutral-900 p-4 ring-1 ring-brand">
+        <section className="card space-y-2 ring-1 ring-brand">
           <p className="text-sm text-neutral-400">
             {mainTarget.importance === 'A' ? 'Objetivo principal' : 'Próxima competencia'}
           </p>
@@ -303,7 +304,7 @@ async function CompetenciasContent({ searchParams }: { searchParams: Search }) {
           <p className="text-sm capitalize text-neutral-300">
             {dateText(mainTarget.event_date, today)}, {countdown(mainDays)}
           </p>
-          <div className="rounded-lg bg-neutral-950 p-3">
+          <div className="card-inset">
             <p className="text-sm font-medium text-brand-fg">Fase orientativa: {phase.name}</p>
             <p className="text-sm text-neutral-400">{phase.hint}</p>
           </div>
@@ -313,7 +314,7 @@ async function CompetenciasContent({ searchParams }: { searchParams: Search }) {
           </p>
         </section>
       ) : (
-        <p className="rounded-xl bg-neutral-900 p-4 text-sm text-neutral-400">
+        <p className="card text-sm text-neutral-400">
           No tenés competencias próximas cargadas. Al agregar una, la app cuenta los días que
           faltan y te dice en qué fase de la temporada estás.
         </p>
@@ -322,9 +323,9 @@ async function CompetenciasContent({ searchParams }: { searchParams: Search }) {
       {/* Resultados pendientes */}
       {pending.length > 0 && (
         <section className="space-y-3">
-          <h2 className="font-medium">Cargá el resultado ({pending.length})</h2>
+          <h2 className="section-title">Cargá el resultado ({pending.length})</h2>
           {pending.map((c) => (
-            <article key={c.id} className="space-y-3 rounded-xl bg-neutral-900 p-4">
+            <article key={c.id} className="card space-y-3">
               <div>
                 <p className="font-medium">{c.name}</p>
                 <p className="text-sm capitalize text-neutral-400">
@@ -340,14 +341,14 @@ async function CompetenciasContent({ searchParams }: { searchParams: Search }) {
               <form action={saveResult} className="space-y-3">
                 <input type="hidden" name="id" value={c.id} />
                 <ResultFields comp={c} />
-                <button className="w-full rounded-lg bg-brand p-3 font-medium text-on-brand">
+                <button className="btn btn-primary">
                   Guardar resultado
                 </button>
               </form>
 
               <form action={deleteCompetition}>
                 <input type="hidden" name="id" value={c.id} />
-                <button className="text-sm text-red-400">Eliminar (no se corrió)</button>
+                <button className="link-danger text-sm">Eliminar (no se corrió)</button>
               </form>
             </article>
           ))}
@@ -356,17 +357,17 @@ async function CompetenciasContent({ searchParams }: { searchParams: Search }) {
 
       {/* Proximas */}
       <section className="space-y-3">
-        <h2 className="font-medium">Próximas ({upcoming.length})</h2>
+        <h2 className="section-title">Próximas ({upcoming.length})</h2>
 
         {upcoming.length === 0 ? (
-          <p className="rounded-xl bg-neutral-900 p-4 text-sm text-neutral-500">
+          <p className="card text-sm text-neutral-500">
             No hay competencias futuras.
           </p>
         ) : (
           upcoming.map((c) => {
             const days = daysBetween(today, c.event_date)
             return (
-              <article key={c.id} className="space-y-2 rounded-xl bg-neutral-900 p-4">
+              <article key={c.id} className="card space-y-2">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-medium">{c.name}</p>
@@ -394,7 +395,7 @@ async function CompetenciasContent({ searchParams }: { searchParams: Search }) {
                   <summary className="cursor-pointer text-neutral-500">Editar</summary>
                   <form action={deleteCompetition} className="mt-2">
                     <input type="hidden" name="id" value={c.id} />
-                    <button className="text-red-400">Eliminar competencia</button>
+                    <button className="link-danger">Eliminar competencia</button>
                   </form>
                 </details>
               </article>
@@ -409,7 +410,7 @@ async function CompetenciasContent({ searchParams }: { searchParams: Search }) {
       {/* Pasadas */}
       {past.length > 0 && (
         <section className="space-y-3">
-          <h2 className="font-medium">Resultados</h2>
+          <h2 className="section-title">Resultados</h2>
 
           {past.map((c) => {
             const type = markTypeOf(c.discipline)
@@ -424,7 +425,7 @@ async function CompetenciasContent({ searchParams }: { searchParams: Search }) {
             const diffText = result !== null ? compareToGoal(type, result, c.goal_value) : null
 
             return (
-              <article key={c.id} className="space-y-1 rounded-xl bg-neutral-900 p-4">
+              <article key={c.id} className="card space-y-1">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-medium">{c.name}</p>
@@ -444,8 +445,9 @@ async function CompetenciasContent({ searchParams }: { searchParams: Search }) {
                 <p className="text-lg font-semibold">
                   {result !== null ? formatMarkWithUnit(type, result) : 'Sin puntaje total'}
                   {isBest && (
-                    <span className="ml-2 rounded-full bg-amber-900 px-2 py-0.5 text-xs font-normal text-amber-200">
-                      🏅 Mejor marca en competencia
+                    <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-amber-900 px-2 py-0.5 text-xs font-normal text-amber-200">
+                      <MedalIcon className="h-3.5 w-3.5" />
+                      Mejor marca en competencia
                     </span>
                   )}
                 </p>
@@ -471,14 +473,14 @@ async function CompetenciasContent({ searchParams }: { searchParams: Search }) {
                     <form action={saveResult} className="space-y-3">
                       <input type="hidden" name="id" value={c.id} />
                       <ResultFields comp={c} />
-                      <button className="w-full rounded-lg border border-neutral-600 p-3">
+                      <button className="btn btn-secondary">
                         Guardar cambios
                       </button>
                     </form>
 
                     <form action={deleteCompetition}>
                       <input type="hidden" name="id" value={c.id} />
-                      <button className="text-red-400">Eliminar competencia</button>
+                      <button className="link-danger">Eliminar competencia</button>
                     </form>
                   </div>
                 </details>
@@ -495,8 +497,8 @@ export default function CompetenciasPage({ searchParams }: { searchParams: Searc
   return (
     <main className="app-main">
       <div className="mx-auto max-w-md space-y-4">
-        <Link href="/" className="text-sm text-neutral-400">
-          ← Inicio
+        <Link href="/mas" className="inline-block py-2 text-sm text-neutral-400">
+          ← Más
         </Link>
         <h1 className="font-display text-4xl font-bold">Competencias</h1>
 

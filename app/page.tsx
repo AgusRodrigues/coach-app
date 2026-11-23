@@ -179,12 +179,12 @@ async function Dashboard() {
 
       {/* Hoy */}
       <section className="space-y-3">
-        <h2 className="font-display text-3xl font-semibold leading-none">Hoy</h2>
+        <h2 className="section-title">Hoy</h2>
 
         {todayEvents.length === 0 ? (
           <Link
             href="/calendario"
-            className="block rounded-2xl bg-neutral-900 p-4 text-sm text-neutral-400"
+            className="card block text-sm text-neutral-400"
           >
             No hay nada cargado para hoy.{' '}
             <span className="font-medium text-brand-fg">Agregar al calendario</span>
@@ -216,7 +216,7 @@ async function Dashboard() {
                     ) : (
                       <Link
                         href={`/sesion/${ev.id}`}
-                        className="shrink-0 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand"
+                        className="btn btn-primary btn-sm shrink-0"
                       >
                         Terminé
                       </Link>
@@ -248,9 +248,9 @@ async function Dashboard() {
       )}
 
       {/* Avance de la semana */}
-      <section className="space-y-3 rounded-2xl bg-neutral-900 p-4">
+      <section className="card space-y-3">
         <div className="flex items-baseline justify-between">
-          <h2 className="font-display text-2xl font-semibold leading-none">Esta semana</h2>
+          <h2 className="card-title">Esta semana</h2>
           {plannedTotal > 0 && (
             <p className="text-sm text-neutral-400">
               {plannedDone} de {plannedTotal} {plannedTotal === 1 ? 'sesión' : 'sesiones'}

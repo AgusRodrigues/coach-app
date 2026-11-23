@@ -13,12 +13,12 @@ async function DeleteForm({ searchParams }: { searchParams: Search }) {
   return (
     <div className="space-y-5">
       {error && (
-        <p role="alert" className="rounded-xl bg-red-950 p-3 text-sm text-red-300">
+        <p role="alert" className="alert alert-error">
           {error}
         </p>
       )}
 
-      <section className="space-y-3 rounded-2xl bg-neutral-900 p-4">
+      <section className="card space-y-3">
         <p className="font-semibold">Se va a borrar todo, y no se puede deshacer.</p>
         <ul className="list-disc space-y-1 pl-5 text-sm text-neutral-300">
           <li>Tu ficha, tu peso y tus objetivos.</li>
@@ -44,7 +44,7 @@ async function DeleteForm({ searchParams }: { searchParams: Search }) {
             autoComplete="off"
             autoCapitalize="characters"
             placeholder="ELIMINAR"
-            className="w-full rounded-xl border border-neutral-700 bg-neutral-800 p-3.5 text-neutral-100"
+            className="field"
           />
         </label>
 
@@ -64,7 +64,7 @@ export default function EliminarPage({ searchParams }: { searchParams: Search })
   return (
     <main className="app-main">
       <div className="mx-auto max-w-md space-y-4">
-        <Link href="/mas" className="text-sm text-neutral-400">
+        <Link href="/mas" className="inline-block py-2 text-sm text-neutral-400">
           ← Más
         </Link>
         <h1 className="font-display text-4xl font-bold">Eliminar mi cuenta</h1>

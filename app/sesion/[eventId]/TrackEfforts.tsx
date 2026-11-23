@@ -13,7 +13,7 @@ type Row = {
 const MAX_ROWS = 40
 
 const inputClass =
-  'w-full rounded-lg border border-neutral-700 bg-neutral-800 p-3 text-neutral-100'
+  'field'
 
 // Los inputs se envian con el formulario del servidor: cada fila aporta un valor
 // a e_distance, e_time, e_rest y e_wind (en el mismo orden).
@@ -51,7 +51,7 @@ export default function TrackEfforts({ defaultDistance }: { defaultDistance: num
   return (
     <div className="space-y-3">
       {rows.map((row, index) => (
-        <div key={row.id} className="space-y-2 rounded-xl bg-neutral-900 p-3">
+        <div key={row.id} className="card space-y-2 p-3">
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium">Rep {index + 1}</span>
             {rows.length > 1 && (
@@ -67,7 +67,7 @@ export default function TrackEfforts({ defaultDistance }: { defaultDistance: num
           </div>
 
           <div className="grid grid-cols-2 gap-2">
-            <label className="space-y-1 text-xs text-neutral-400">
+            <label className="space-y-1.5 text-sm text-neutral-300">
               <span>Distancia (m)</span>
               <input
                 type="number"
@@ -82,7 +82,7 @@ export default function TrackEfforts({ defaultDistance }: { defaultDistance: num
               />
             </label>
 
-            <label className="space-y-1 text-xs text-neutral-400">
+            <label className="space-y-1.5 text-sm text-neutral-300">
               <span>Tiempo (s)</span>
               <input
                 type="text"
@@ -97,7 +97,7 @@ export default function TrackEfforts({ defaultDistance }: { defaultDistance: num
               />
             </label>
 
-            <label className="space-y-1 text-xs text-neutral-400">
+            <label className="space-y-1.5 text-sm text-neutral-300">
               <span>Descanso (min)</span>
               <input
                 type="number"
@@ -112,7 +112,7 @@ export default function TrackEfforts({ defaultDistance }: { defaultDistance: num
               />
             </label>
 
-            <label className="space-y-1 text-xs text-neutral-400">
+            <label className="space-y-1.5 text-sm text-neutral-300">
               <span>Viento (m/s)</span>
               <input
                 type="number"
@@ -135,7 +135,7 @@ export default function TrackEfforts({ defaultDistance }: { defaultDistance: num
         type="button"
         onClick={addRow}
         disabled={rows.length >= MAX_ROWS}
-        className="w-full rounded-lg border border-neutral-600 p-3 text-sm font-medium disabled:opacity-40"
+        className="btn btn-secondary disabled:opacity-40"
       >
         + Agregar repetición
       </button>

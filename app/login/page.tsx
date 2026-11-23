@@ -11,19 +11,19 @@ async function Alerts({ searchParams }: { searchParams: Params }) {
   return (
     <>
       {error && (
-        <p role="alert" className="rounded-xl bg-red-950 p-3 text-sm text-red-300">
+        <p role="alert" className="alert alert-error">
           {error}
         </p>
       )}
       {message && (
-        <p className="rounded-xl bg-emerald-950 p-3 text-sm text-emerald-300">{message}</p>
+        <p className="alert alert-ok">{message}</p>
       )}
     </>
   )
 }
 
 const inputClass =
-  'w-full rounded-xl border border-neutral-700 bg-neutral-800 p-3.5 text-neutral-100'
+  'field'
 
 export default function LoginPage({ searchParams }: { searchParams: Params }) {
   return (
@@ -106,13 +106,13 @@ export default function LoginPage({ searchParams }: { searchParams: Params }) {
         <div className="space-y-3 pt-2">
           <button
             formAction={login}
-            className="w-full rounded-xl bg-brand p-3.5 text-lg font-semibold text-on-brand"
+            className="btn btn-primary"
           >
             Ingresar
           </button>
           <button
             formAction={signup}
-            className="w-full rounded-xl border border-neutral-600 p-3.5 font-medium"
+            className="btn btn-secondary"
           >
             Crear cuenta
           </button>

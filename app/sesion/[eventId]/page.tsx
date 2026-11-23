@@ -31,10 +31,10 @@ const PAIN_TYPES = [
 ]
 
 const inputClass =
-  'w-full rounded-lg border border-neutral-700 bg-neutral-800 p-3 text-neutral-100'
+  'field'
 
 const choiceClass =
-  'flex items-center justify-center rounded-lg border border-neutral-700 bg-neutral-800 ' +
+  'flex items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 ' +
   'peer-checked:border-brand peer-checked:bg-brand peer-checked:text-on-brand ' +
   'peer-focus-visible:ring-2 peer-focus-visible:ring-brand ' +
   'transition-colors duration-150'
@@ -97,11 +97,11 @@ async function SessionForm({
         <p className="text-sm capitalize text-neutral-400">
           {dayLabel(date)} · {timeInTZ(event.starts_at)} – {timeInTZ(event.ends_at)}
         </p>
-        <h2 className="text-xl font-semibold">{event.title}</h2>
+        <h2 className="section-title">{event.title}</h2>
       </div>
 
       {error && (
-        <p className="rounded-lg bg-red-950 p-3 text-sm text-red-300">{error}</p>
+        <p className="alert alert-error">{error}</p>
       )}
 
       <SaveForm
@@ -177,12 +177,12 @@ async function SessionForm({
         {/* Repeticiones de pista (solo en sesiones de pista) */}
         {event.kind === 'track' && (
           <section className="space-y-3">
-            <h3 className="text-sm font-medium">Repeticiones (opcional)</h3>
+            <h3 className="card-title">Repeticiones (opcional)</h3>
 
             <TrackEfforts defaultDistance={lastDistance} />
 
             <div className="grid grid-cols-2 gap-3">
-              <label className="space-y-1 text-xs text-neutral-400">
+              <label className="space-y-1.5 text-sm text-neutral-300">
                 <span>Salida</span>
                 <select name="start_type" defaultValue="" className={inputClass}>
                   <option value="">Sin especificar</option>
@@ -191,7 +191,7 @@ async function SessionForm({
                   <option value="lanzado">Lanzado</option>
                 </select>
               </label>
-              <label className="space-y-1 text-xs text-neutral-400">
+              <label className="space-y-1.5 text-sm text-neutral-300">
                 <span>Superficie</span>
                 <input
                   name="surface"
@@ -210,7 +210,7 @@ async function SessionForm({
         {/* Rutina de gimnasio (solo en sesiones de gimnasio) */}
         {gym && (
           <section className="space-y-3">
-            <h3 className="text-sm font-medium">Rutina (opcional)</h3>
+            <h3 className="card-title">Rutina (opcional)</h3>
             <GymEditor
               days={gym.days}
               catalog={gym.catalog}
@@ -221,7 +221,7 @@ async function SessionForm({
         )}
 
         {/* Molestia */}
-        <details className="rounded-xl bg-neutral-900 p-4">
+        <details className="card">
           <summary className="cursor-pointer text-sm font-medium">
             ¿Alguna molestia? (opcional)
           </summary>
@@ -272,7 +272,7 @@ async function SessionForm({
           className={inputClass}
         />
 
-        <button className="w-full rounded-lg bg-brand p-4 text-lg font-medium text-on-brand">
+        <button className="btn btn-primary">
           Guardar sesión
         </button>
       </SaveForm>

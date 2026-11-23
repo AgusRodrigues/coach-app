@@ -64,7 +64,7 @@ async function MoreContent() {
           <li key={item.href}>
             <Link
               href={item.href}
-              className="flex items-center justify-between gap-3 rounded-2xl bg-neutral-900 p-4"
+              className="card flex items-center justify-between gap-3"
             >
               <div className="min-w-0">
                 <p className="font-semibold">{item.title}</p>
@@ -88,8 +88,8 @@ async function MoreContent() {
         ))}
       </ul>
 
-      <section className="space-y-1 rounded-2xl bg-neutral-900 p-4">
-        <h2 className="mb-1 font-display text-2xl font-semibold leading-none">Tus datos</h2>
+      <section className="card space-y-1">
+        <h2 className="card-title mb-1">Tus datos</h2>
 
         {/* Enlace comun (no Link): es una descarga, no una navegacion de la app */}
         <a
@@ -132,13 +132,13 @@ async function MoreContent() {
         </Link>
       </section>
 
-      <section className="space-y-3 rounded-2xl bg-neutral-900 p-4">
+      <section className="card space-y-3">
         <div>
           <p className="text-sm text-neutral-400">Sesión iniciada como</p>
           <p className="truncate font-medium">{email}</p>
         </div>
         <form action={logout}>
-          <button className="w-full rounded-xl border border-neutral-600 p-3 font-medium">
+          <button className="btn btn-secondary">
             Cerrar sesión
           </button>
         </form>

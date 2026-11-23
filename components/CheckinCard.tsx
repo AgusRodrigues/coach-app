@@ -14,7 +14,7 @@ export default function CheckinCard({ hasCheckin }: { hasCheckin: boolean }) {
     return (
       <Link
         href="/checkin"
-        className="flex items-center justify-between rounded-2xl bg-neutral-900 p-4 text-sm"
+        className="card flex items-center justify-between text-sm"
       >
         <span className="font-medium text-emerald-300">✓ Check-in de hoy hecho</span>
         <span className="text-neutral-400">Editar</span>
@@ -31,7 +31,7 @@ export default function CheckinCard({ hasCheckin }: { hasCheckin: boolean }) {
         <p className="font-semibold">Check-in de la mañana</p>
         <p className="text-sm text-neutral-400">Sueño, energía y dolor muscular. Son 10 segundos.</p>
       </div>
-      <span className="shrink-0 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand">
+      <span className="btn btn-primary btn-sm shrink-0">
         Hacer
       </span>
     </Link>

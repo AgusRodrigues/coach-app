@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { dayLabel, timeInTZ } from '@/lib/dates'
 import { disciplineLabel } from '@/lib/disciplines'
+import { FlagIcon } from '@/components/icons'
 
 // Los formularios no llaman al servidor directamente: reciben funciones del calendario, que
 // primero muestran el cambio al instante y despues lo guardan (ver CalendarClient).
@@ -40,7 +41,7 @@ export const KINDS: Record<string, { label: string; badge: string; dot: string }
 }
 
 const inputClass =
-  'w-full rounded-xl border border-neutral-700 bg-neutral-800 p-3 text-neutral-100'
+  'field'
 
 // A que eventos de una serie se aplica una edicion o un borrado
 const SCOPES = [
@@ -52,7 +53,7 @@ const SCOPES = [
 function ScopeRadios({ legend }: { legend: string }) {
   return (
     <fieldset className="min-w-0 space-y-2">
-      <legend className="text-xs text-neutral-400">{legend}</legend>
+      <legend className="text-sm text-neutral-300">{legend}</legend>
       {SCOPES.map((s) => (
         <label key={s.value} className="flex items-center gap-3">
           <input
@@ -104,9 +105,7 @@ export function DayBlock({
 
   return (
     <section
-      className={`rounded-2xl p-4 ${
-        isToday ? 'bg-neutral-900 ring-1 ring-brand' : 'bg-neutral-900'
-      } ${animateIn ? 'enter' : ''}`}
+      className={`card ${isToday ? 'ring-1 ring-brand' : ''} ${animateIn ? 'enter' : ''}`}
     >
       <h2 className="mb-2 text-sm font-semibold capitalize text-neutral-300">
         {dayLabel(day)}
@@ -123,7 +122,8 @@ export function DayBlock({
           href="/competencias"
           className="mb-2 block rounded-xl border border-amber-700 bg-amber-950/50 p-3 text-sm font-medium text-amber-200"
         >
-          🏁 {c.name}
+          <FlagIcon className="mr-1.5 -mt-0.5 inline-block h-4 w-4" />
+          {c.name}
           {`, ${disciplineLabel(c.discipline, c.discipline_label)}`}
           {`, importancia ${c.importance}`}
         </Link>
@@ -143,10 +143,10 @@ export function DayBlock({
             const pending = ev.id.startsWith('tmp-')
 
             return (
-              <li key={ev.id} className="rounded-xl bg-neutral-950 p-3">
+              <li key={ev.id} className="card-inset">
                 <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 space-y-1">
-                  <p className="text-xs text-neutral-400">
+                  <p className="text-sm text-neutral-400">
                     {timeInTZ(ev.starts_at)} a {timeInTZ(ev.ends_at)}
                   </p>
                   <p className="font-semibold">{ev.title}</p>
@@ -177,7 +177,7 @@ export function DayBlock({
                     ) : (
                       <Link
                         href={`/sesion/${ev.id}`}
-                        className="mt-1 inline-block rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-on-brand"
+                        className="btn btn-primary btn-sm mt-1"
                       >
                         Terminé
                       </Link>
@@ -190,7 +190,7 @@ export function DayBlock({
                     <input type="hidden" name="id" value={ev.id} />
                     <button
                       aria-label={`Borrar ${ev.title}`}
-                      className="rounded-lg px-2 py-1 text-neutral-500 hover:text-red-400"
+                      className="flex h-10 w-10 items-center justify-center rounded-xl text-neutral-500 hover:text-red-400"
                     >
                       ✕
                     </button>
@@ -237,7 +237,7 @@ export function DayBlock({
                     />
 
                     <div className="grid grid-cols-2 gap-3">
-                      <label className="space-y-1 text-xs text-neutral-400">
+                      <label className="space-y-1.5 text-sm text-neutral-300">
                         <span>Inicio</span>
                         <input
                           type="time"
@@ -247,7 +247,7 @@ export function DayBlock({
                           className={inputClass}
                         />
                       </label>
-                      <label className="space-y-1 text-xs text-neutral-400">
+                      <label className="space-y-1.5 text-sm text-neutral-300">
                         <span>Fin</span>
                         <input
                           type="time"
@@ -287,7 +287,7 @@ export function DayBlock({
                     )}
 
                     {ev.series_id && (
-                      <div className="space-y-2 rounded-xl bg-neutral-900 p-3">
+                      <div className="card space-y-2 p-3">
                         <ScopeRadios legend="Aplicar los cambios a" />
                         <p className="text-xs text-neutral-500">
                           Si cambiás el día, solo se mueven los eventos que caen el mismo día
@@ -298,7 +298,7 @@ export function DayBlock({
                       </div>
                     )}
 
-                    <button className="w-full rounded-xl bg-brand p-3 font-semibold text-on-brand">
+                    <button className="btn btn-primary">
                       Guardar cambios
                     </button>
                   </form>
@@ -314,7 +314,7 @@ export function DayBlock({
                         Los eventos que ya tienen una sesión registrada no se borran, para no
                         perder tu historial.
                       </p>
-                      <button className="font-medium text-red-400">Borrar</button>
+                      <button className="link-danger">Borrar</button>
                     </form>
                   )}
                 </details>
@@ -336,7 +336,7 @@ export function NewEventForm({
   onCreate: FormAction
 }) {
   return (
-    <details className="rounded-2xl bg-neutral-900 p-4">
+    <details className="card">
       <summary className="cursor-pointer font-semibold">+ Nuevo evento</summary>
 
       <form action={onCreate} className="mt-4 space-y-3">
@@ -399,7 +399,7 @@ export function NewEventForm({
                   aria-label={d.full}
                   className="peer sr-only"
                 />
-                <span className="flex h-11 items-center justify-center rounded-lg border border-neutral-700 bg-neutral-800 text-sm font-medium transition-colors duration-150 peer-checked:border-brand peer-checked:bg-brand peer-checked:text-on-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand">
+                <span className="flex h-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 text-sm font-medium transition-colors duration-150 peer-checked:border-brand peer-checked:bg-brand peer-checked:text-on-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand">
                   {d.short}
                 </span>
               </label>
@@ -438,7 +438,7 @@ export function NewEventForm({
           className={inputClass}
         />
 
-        <button className="w-full rounded-xl bg-brand p-3.5 font-semibold text-on-brand">
+        <button className="btn btn-primary">
           Guardar evento
         </button>
       </form>

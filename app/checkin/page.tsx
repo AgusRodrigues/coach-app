@@ -8,10 +8,10 @@ import SaveCheckinForm from './SaveCheckinForm'
 type Search = Promise<{ error?: string }>
 
 const inputClass =
-  'w-full rounded-lg border border-neutral-700 bg-neutral-800 p-3 text-neutral-100'
+  'field'
 
 const choiceClass =
-  'flex items-center justify-center rounded-lg border border-neutral-700 bg-neutral-800 ' +
+  'flex items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 ' +
   'peer-checked:border-brand peer-checked:bg-brand peer-checked:text-on-brand ' +
   'peer-focus-visible:ring-2 peer-focus-visible:ring-brand ' +
   'transition-colors duration-150'
@@ -82,7 +82,7 @@ async function CheckinForm({ searchParams }: { searchParams: Search }) {
       </div>
 
       {error && (
-        <p className="rounded-lg bg-red-950 p-3 text-sm text-red-300">{error}</p>
+        <p className="alert alert-error">{error}</p>
       )}
 
       <SaveCheckinForm>
@@ -139,7 +139,7 @@ async function CheckinForm({ searchParams }: { searchParams: Search }) {
           entrenamiento. Si persiste más de unos días, consultá a un profesional.
         </p>
 
-        <button className="w-full rounded-lg bg-brand p-4 text-lg font-medium text-on-brand">
+        <button className="btn btn-primary">
           {row ? 'Actualizar check-in' : 'Guardar check-in'}
         </button>
       </SaveCheckinForm>
@@ -151,8 +151,8 @@ export default function CheckinPage({ searchParams }: { searchParams: Search }) 
   return (
     <main className="app-main">
       <div className="mx-auto max-w-md space-y-4">
-        <Link href="/" className="text-sm text-neutral-400">
-          ← Inicio
+        <Link href="/mas" className="inline-block py-2 text-sm text-neutral-400">
+          ← Más
         </Link>
         <h1 className="font-display text-4xl font-bold">Check-in de la mañana</h1>
 

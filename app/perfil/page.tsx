@@ -8,7 +8,7 @@ import { saveProfile } from './actions'
 type Params = Promise<{ error?: string; message?: string }>
 
 const inputClass =
-  'w-full rounded-lg border border-neutral-700 bg-neutral-800 p-3 text-neutral-100'
+  'field'
 
 function Field({
   label,
@@ -58,10 +58,10 @@ async function ProfileForm({ searchParams }: { searchParams: Params }) {
   return (
     <form action={saveProfile} className="space-y-4">
       {error && (
-        <p className="rounded-lg bg-red-950 p-3 text-sm text-red-300">{error}</p>
+        <p className="alert alert-error">{error}</p>
       )}
       {message && (
-        <p className="rounded-lg bg-emerald-950 p-3 text-sm text-emerald-300">
+        <p className="alert alert-ok">
           {message}
         </p>
       )}
@@ -174,7 +174,7 @@ async function ProfileForm({ searchParams }: { searchParams: Params }) {
         </span>
       </label>
 
-      <button className="w-full rounded-lg bg-brand p-3 font-medium text-on-brand">
+      <button className="btn btn-primary">
         Guardar ficha
       </button>
     </form>
@@ -185,8 +185,8 @@ export default function PerfilPage({ searchParams }: { searchParams: Params }) {
   return (
     <main className="app-main">
       <div className="mx-auto max-w-md space-y-4">
-        <Link href="/" className="text-sm text-neutral-400">
-          ← Inicio
+        <Link href="/mas" className="inline-block py-2 text-sm text-neutral-400">
+          ← Más
         </Link>
         <h1 className="font-display text-4xl font-bold">Mi ficha</h1>
 

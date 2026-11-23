@@ -132,7 +132,7 @@ async function CalendarContent({ searchParams }: { searchParams: Params }) {
   return (
     <>
       {eventsRes.error && (
-        <p className="mb-4 rounded-xl bg-red-950 p-3 text-sm text-red-300">
+        <p className="alert alert-error mb-4">
           Error al cargar el calendario: {eventsRes.error.message}
         </p>
       )}

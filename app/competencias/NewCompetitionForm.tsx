@@ -11,7 +11,7 @@ import {
 import { createCompetition } from './actions'
 
 const inputClass =
-  'w-full rounded-xl border border-neutral-700 bg-neutral-800 p-3 text-neutral-100'
+  'field'
 
 const IMPORTANCE_HELP: Record<string, string> = {
   A: 'objetivo principal',
@@ -36,7 +36,7 @@ export default function NewCompetitionForm({
   const type: MarkType = discipline?.type ?? 'time'
 
   return (
-    <details className="rounded-xl bg-neutral-900 p-4">
+    <details className="card">
       <summary className="cursor-pointer font-medium">+ Agregar competencia</summary>
 
       <form action={createCompetition} className="mt-4 space-y-3">
@@ -50,7 +50,7 @@ export default function NewCompetitionForm({
 
         <input type="date" name="date" required className={inputClass} />
 
-        <label className="block space-y-1 text-xs text-neutral-400">
+        <label className="block space-y-1.5 text-sm text-neutral-300">
           <span>Prueba</span>
           <select
             name="discipline"
@@ -72,7 +72,7 @@ export default function NewCompetitionForm({
 
         {/* "Otra prueba": el nombre lo escribe la persona */}
         {discipline?.custom && (
-          <label className="block space-y-1 text-xs text-neutral-400">
+          <label className="block space-y-1.5 text-sm text-neutral-300">
             <span>Nombre de la prueba</span>
             <input
               name="discipline_label"
@@ -84,7 +84,7 @@ export default function NewCompetitionForm({
           </label>
         )}
 
-        <label className="block space-y-1 text-xs text-neutral-400">
+        <label className="block space-y-1.5 text-sm text-neutral-300">
           <span>Importancia</span>
           <select name="importance" defaultValue="B" className={inputClass}>
             {Object.entries(IMPORTANCE_HELP).map(([value, help]) => (
@@ -95,7 +95,7 @@ export default function NewCompetitionForm({
           </select>
         </label>
 
-        <label className="block space-y-1 text-xs text-neutral-400">
+        <label className="block space-y-1.5 text-sm text-neutral-300">
           <span>{GOAL_LABEL[type]}</span>
           <input
             name="goal"
@@ -118,7 +118,7 @@ export default function NewCompetitionForm({
           Podés cargar también competencias pasadas: después se te pide el resultado.
         </p>
 
-        <button className="w-full rounded-lg bg-brand p-3 font-medium text-on-brand">
+        <button className="btn btn-primary">
           Guardar competencia
         </button>
       </form>

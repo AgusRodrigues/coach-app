@@ -162,6 +162,7 @@
     min-height: 100vh; /* respaldo */
     min-height: 100dvh; /* alto visible real en celulares */
     overflow-x: clip; /* red de seguridad: nada puede ensanchar la pantalla */
+    font-variant-numeric: tabular-nums; /* los digitos de tiempos, cargas y fechas se alinean */
     background: var(--bg);
     color: var(--fg);
     padding: calc(1.5rem + env(safe-area-inset-top)) 1.25rem
@@ -312,4 +313,118 @@ label {
 /* Indicador de la pestana activa */
 .tab-indicator {
   animation: tab-in 200ms ease-out both;
+}
+
+/* =====================================================================
+   SISTEMA DE DISEÑO
+   Las piezas que se repiten en todas las pantallas viven ACA, en un solo lugar.
+   Para cambiar como se ven las tarjetas, los botones o los campos de TODA la app,
+   se edita esta seccion. Las pantallas solo eligen la pieza (className="card").
+   Un className extra siempre gana: className="card space-y-3 p-3".
+   ===================================================================== */
+@layer components {
+  /* ---- Tarjetas ---- */
+  .card {
+    border-radius: 1rem;
+    background-color: var(--surface);
+    padding: 1rem;
+  }
+
+  /* Un recuadro dentro de una tarjeta (usa el color de fondo de la pagina) */
+  .card-inset {
+    border-radius: 0.75rem;
+    background-color: var(--bg);
+    padding: 0.75rem;
+  }
+
+  /* ---- Titulos ---- */
+  .section-title,
+  .card-title {
+    font-family: var(--font-display-src), 'Arial Narrow', ui-sans-serif, sans-serif;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  /* Titulo de una seccion de la pantalla (ej: "Activas", "Próximas") */
+  .section-title {
+    font-size: 1.875rem;
+  }
+
+  /* Titulo dentro de una tarjeta */
+  .card-title {
+    font-size: 1.5rem;
+  }
+
+  /* ---- Campos de formulario ---- */
+  .field {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border);
+    background-color: var(--surface-2);
+    padding: 0.875rem;
+    color: var(--fg);
+  }
+
+  /* Campo compacto, para grillas de varias columnas (series, repeticiones) */
+  .field-compact {
+    padding: 0.5rem;
+    text-align: center;
+  }
+
+  /* ---- Botones ---- */
+  .btn {
+    display: block;
+    width: 100%;
+    border-radius: 0.75rem;
+    padding: 0.875rem 1rem;
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .btn-primary {
+    background-color: var(--brand);
+    color: var(--on-brand);
+  }
+
+  .btn-secondary {
+    border: 1px solid var(--border-strong);
+    color: var(--fg);
+    font-weight: 500;
+  }
+
+  /* Boton chico: ocupa solo lo que necesita (junto a un texto o en una fila) */
+  .btn-sm {
+    display: inline-block;
+    width: auto;
+    padding: 0.625rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  /* ---- Avisos (error / confirmacion) ---- */
+  .alert {
+    border-radius: 0.75rem;
+    padding: 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .alert-error {
+    background-color: var(--danger-bg);
+    color: var(--danger-fg);
+  }
+
+  .alert-ok {
+    background-color: var(--ok-bg);
+    color: var(--ok-fg);
+  }
+
+  /* Accion destructiva en texto: con el area de toque necesaria */
+  .link-danger {
+    display: inline-block;
+    padding: 0.5rem 0;
+    color: var(--danger-fg);
+    font-weight: 500;
+  }
 }
