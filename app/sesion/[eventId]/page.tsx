@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 import { createClient } from '@/utils/supabase/server'
-import { dayLabel, isoDateInTZ, mondayOf, timeInTZ } from '@/lib/dates'
+import { dayLabel, isoDateInTZ, mondayOf, timeInTZ, capitalizeFirst } from '@/lib/dates'
 import SaveForm from './SessionForm'
 import TrackEfforts from './TrackEfforts'
 import GymEditor from './GymEditor'
@@ -94,8 +94,8 @@ async function SessionForm({
   return (
     <div className="space-y-5">
       <div>
-        <p className="text-sm capitalize text-neutral-400">
-          {dayLabel(date)} · {timeInTZ(event.starts_at)} – {timeInTZ(event.ends_at)}
+        <p className="text-sm text-neutral-400">
+          {capitalizeFirst(dayLabel(date))} · {timeInTZ(event.starts_at)} – {timeInTZ(event.ends_at)}
         </p>
         <h2 className="section-title">{event.title}</h2>
       </div>

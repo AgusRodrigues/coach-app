@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { dayLabel, timeInTZ } from '@/lib/dates'
+import { capitalizeFirst, dayLabel, timeInTZ } from '@/lib/dates'
 import { disciplineLabel } from '@/lib/disciplines'
 import { FlagIcon } from '@/components/icons'
 
@@ -91,6 +91,7 @@ export function DayBlock({
   onUpdate,
   onDelete,
   animateIn = false,
+  compactWhenEmpty = false,
 }: {
   day: string
   today: string
@@ -100,15 +101,36 @@ export function DayBlock({
   onUpdate: FormAction
   onDelete: FormAction
   animateIn?: boolean
+  compactWhenEmpty?: boolean // un dia sin eventos se muestra en una sola linea
 }) {
   const isToday = day === today
+
+  if (compactWhenEmpty && events.length === 0 && comps.length === 0) {
+    return (
+      <section
+        className={`card flex items-center justify-between gap-3 py-3 ${
+          isToday ? 'ring-1 ring-brand' : ''
+        }`}
+      >
+        <h2 className="text-sm font-semibold text-neutral-300">
+          {capitalizeFirst(dayLabel(day))}
+          {isToday && (
+            <span className="ml-2 rounded-full bg-brand px-2 py-0.5 text-[11px] font-medium text-on-brand">
+              hoy
+            </span>
+          )}
+        </h2>
+        <p className="shrink-0 text-sm text-neutral-500">Sin eventos</p>
+      </section>
+    )
+  }
 
   return (
     <section
       className={`card ${isToday ? 'ring-1 ring-brand' : ''} ${animateIn ? 'enter' : ''}`}
     >
-      <h2 className="mb-2 text-sm font-semibold capitalize text-neutral-300">
-        {dayLabel(day)}
+      <h2 className="mb-2 text-sm font-semibold text-neutral-300">
+        {capitalizeFirst(dayLabel(day))}
         {isToday && (
           <span className="ml-2 rounded-full bg-brand px-2 py-0.5 text-[11px] font-medium normal-case text-on-brand">
             hoy
@@ -388,7 +410,7 @@ export function NewEventForm({
         </div>
 
         <fieldset className="min-w-0 space-y-2">
-          <legend className="text-sm">Días de la semana</legend>
+          <legend className="text-sm font-medium">Días de la semana</legend>
           <div className="grid grid-cols-7 gap-1.5">
             {WEEKDAY_CHIPS.map((d) => (
               <label key={d.value} className="cursor-pointer">
@@ -406,12 +428,12 @@ export function NewEventForm({
             ))}
           </div>
           <p className="text-xs text-neutral-500">
-            Marcá uno o más días. Si no marcás ninguno, se usa el día de la fecha elegida.
+            Si no marcás ninguno, se usa el día de la fecha elegida.
           </p>
         </fieldset>
 
         <label className="block space-y-1 text-sm">
-          <span>Repetir durante (semanas)</span>
+          <span className="font-medium">Repetir durante (semanas)</span>
           <input
             type="number"
             name="repeat"
@@ -421,8 +443,7 @@ export function NewEventForm({
             className={inputClass}
           />
           <span className="block text-xs text-neutral-500">
-            Cuenta la semana de la fecha elegida. Con 8 y los días martes y sábado, se cargan
-            ambos durante 8 semanas seguidas, desde la fecha de inicio.
+            1 es solo esta semana. Con 8, se repite durante 8 semanas seguidas.
           </span>
         </label>
 

@@ -2,7 +2,7 @@ import { Suspense } from 'react'
 import Link from 'next/link'
 import { connection } from 'next/server'
 import { createClient } from '@/utils/supabase/server'
-import { dayLabel, todayISO } from '@/lib/dates'
+import { dayLabel, todayISO, capitalizeFirst } from '@/lib/dates'
 import SaveCheckinForm from './SaveCheckinForm'
 
 type Search = Promise<{ error?: string }>
@@ -73,7 +73,7 @@ async function CheckinForm({ searchParams }: { searchParams: Search }) {
   return (
     <div className="space-y-5">
       <div>
-        <p className="text-sm capitalize text-neutral-400">{dayLabel(today)}</p>
+        <p className="text-sm text-neutral-400">{capitalizeFirst(dayLabel(today))}</p>
         {row && (
           <p className="text-sm text-emerald-400">
             Ya hiciste el check-in de hoy. Podés corregirlo.

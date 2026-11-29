@@ -106,6 +106,12 @@ export function monthGrid(ym: string): string[] {
   return out
 }
 
+// "noviembre de 2026" -> "Noviembre de 2026". Solo la primera letra: el CSS "capitalize" pondria
+// en mayuscula cada palabra ("Noviembre De 2026", "Salto En Largo", "100 M").
+export function capitalizeFirst(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
 // Fecha + hora locales de Buenos Aires -> timestamp con zona horaria
 export function toTimestamp(date: string, time: string): string {
   return `${date}T${time}:00${OFFSET}`

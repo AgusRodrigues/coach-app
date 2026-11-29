@@ -63,6 +63,10 @@ function Card({
   )
 }
 
+function SingleHint() {
+  return <p className="text-sm text-neutral-500">Con más registros vas a ver cómo evoluciona.</p>
+}
+
 function Empty({ text }: { text: string }) {
   return <p className="card-inset p-4 text-sm text-neutral-500">{text}</p>
 }
@@ -210,6 +214,7 @@ function TrackCard({
             </LineChart>
           </ChartBox>
       )}
+      {data.length === 1 && <SingleHint />}
     </Card>
   )
 }
@@ -282,7 +287,7 @@ function CompetitionCard({
   return (
     <Card
       title="Competencias"
-      subtitle={`Resultado de cada competencia. ${type === 'time' ? 'Más bajo es mejor.' : 'Más alto es mejor.'}`}
+      subtitle={`Resultado de cada competencia, en ${type === 'time' ? 'tiempo' : type === 'distance' ? 'metros' : 'puntos'}. ${type === 'time' ? 'Más bajo es mejor.' : 'Más alto es mejor.'}`}
     >
       {competitions.length > 1 && (
         <div className="flex flex-wrap gap-2">
@@ -304,11 +309,19 @@ function CompetitionCard({
         </div>
       )}
 
-      {best && (
+      {/* Con una sola prueba tampoco hay selector: se dice cual es */}
+      {competitions.length === 1 && <p className="text-sm font-medium">{current.label}</p>}
+
+      {best ? (
         <p className="text-sm text-neutral-300">
           Mejor marca:{' '}
           <span className="font-semibold text-neutral-100">{formatMarkWithUnit(type, best.value)}</span>{' '}
           <span className="text-neutral-500">({shortDate(best.date)})</span>
+        </p>
+      ) : (
+        <p className="text-sm text-amber-400">
+          Ningún resultado tuvo viento a favor de hasta 2,0 m/s, así que no hay una marca
+          homologable para mostrar.
         </p>
       )}
 
@@ -346,6 +359,7 @@ function CompetitionCard({
           </LineChart>
         </ChartBox>
       )}
+      {data.length === 1 && <SingleHint />}
     </Card>
   )
 }
@@ -400,6 +414,7 @@ function LoadCard({
             </BarChart>
           </ChartBox>
       )}
+      {data.length === 1 && <SingleHint />}
     </Card>
   )
 }
@@ -481,6 +496,7 @@ function StrengthCard({
             </LineChart>
           </ChartBox>
       )}
+      {data.length === 1 && <SingleHint />}
     </Card>
   )
 }
@@ -643,6 +659,7 @@ function WeightCard({
             </LineChart>
           </ChartBox>
       )}
+      {data.length === 1 && <SingleHint />}
     </Card>
   )
 }

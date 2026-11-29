@@ -2,7 +2,7 @@ import { Suspense } from 'react'
 import Link from 'next/link'
 import { connection } from 'next/server'
 import { createClient } from '@/utils/supabase/server'
-import { daysBetween, dayLabel, todayISO } from '@/lib/dates'
+import { capitalizeFirst, daysBetween, dayLabel, todayISO } from '@/lib/dates'
 import { countdown, phaseFor } from '@/lib/season'
 import {
   combinedEvents,
@@ -65,7 +65,8 @@ function windText(w: number | string | null): string | null {
 
 function dateText(iso: string, today: string): string {
   const year = iso.slice(0, 4)
-  return year === today.slice(0, 4) ? dayLabel(iso) : `${dayLabel(iso)} ${year}`
+  const label = capitalizeFirst(dayLabel(iso))
+  return year === today.slice(0, 4) ? label : `${label} ${year}`
 }
 
 // Una competencia tiene resultado si hay una marca total o si se cargo alguna prueba
@@ -301,7 +302,7 @@ async function CompetenciasContent({ searchParams }: { searchParams: Search }) {
             {mainTarget.goal_value !== null &&
               `, objetivo ${formatMarkWithUnit(markTypeOf(mainTarget.discipline), mainTarget.goal_value)}`}
           </p>
-          <p className="text-sm capitalize text-neutral-300">
+          <p className="text-sm text-neutral-300">
             {dateText(mainTarget.event_date, today)}, {countdown(mainDays)}
           </p>
           <div className="card-inset">
@@ -328,7 +329,7 @@ async function CompetenciasContent({ searchParams }: { searchParams: Search }) {
             <article key={c.id} className="card space-y-3">
               <div>
                 <p className="font-medium">{c.name}</p>
-                <p className="text-sm capitalize text-neutral-400">
+                <p className="text-sm text-neutral-400">
                   {dateText(c.event_date, today)}, {disciplineLabel(c.discipline, c.discipline_label)}
                 </p>
                 {c.goal_value !== null && (
@@ -371,7 +372,7 @@ async function CompetenciasContent({ searchParams }: { searchParams: Search }) {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-medium">{c.name}</p>
-                    <p className="text-sm capitalize text-neutral-400">
+                    <p className="text-sm text-neutral-400">
                       {dateText(c.event_date, today)}, {countdown(days)}
                     </p>
                   </div>
@@ -429,7 +430,7 @@ async function CompetenciasContent({ searchParams }: { searchParams: Search }) {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-medium">{c.name}</p>
-                    <p className="text-sm capitalize text-neutral-400">
+                    <p className="text-sm text-neutral-400">
                       {dateText(c.event_date, today)}, {disciplineLabel(c.discipline, c.discipline_label)}
                     </p>
                   </div>

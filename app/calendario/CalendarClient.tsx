@@ -5,6 +5,7 @@ import Link from 'next/link'
 import {
   addDays,
   addMonths,
+  capitalizeFirst,
   dayLabel,
   mondayOf,
   monthGrid,
@@ -81,7 +82,7 @@ type Props = {
   message?: string
 }
 
-const WEEKDAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
+const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'] // X = miercoles, igual que al elegir los dias
 
 const arrowClass =
   'flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 text-lg'
@@ -343,8 +344,8 @@ export default function CalendarClient({
             ←
           </Link>
           <div className="text-center">
-            <p className="font-display text-3xl font-semibold capitalize leading-none">
-              {monthLabel(viewMonth)}
+            <p className="font-display text-3xl font-semibold leading-none">
+              {capitalizeFirst(monthLabel(viewMonth))}
             </p>
             {viewMonth !== todayMonth && (
               <Link
@@ -516,6 +517,7 @@ export default function CalendarClient({
         weekDays.map((day) => (
           <DayBlock
             key={day}
+            compactWhenEmpty
             day={day}
             today={today}
             events={byDay.get(day) ?? []}

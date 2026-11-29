@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
 import { createClient } from '@/utils/supabase/server'
-import { addDays, dayLabel, daysBetween, mondayOf, timeInTZ, todayISO } from '@/lib/dates'
+import { addDays, dayLabel, daysBetween, mondayOf, timeInTZ, todayISO, capitalizeFirst } from '@/lib/dates'
 import { disciplineLabel, formatMarkWithUnit, markTypeOf } from '@/lib/disciplines'
 import { phaseFor } from '@/lib/season'
 import CheckinCard from '@/components/CheckinCard'
@@ -117,7 +117,7 @@ async function Dashboard() {
     <div className="space-y-6">
       {/* Saludo */}
       <header>
-        <p className="text-sm capitalize text-neutral-400">{dayLabel(today)}</p>
+        <p className="text-sm text-neutral-400">{capitalizeFirst(dayLabel(today))}</p>
         <h1 className="font-display text-5xl font-bold leading-none">
           {name ? `Hola, ${name}` : 'Hola'}
         </h1>
@@ -151,7 +151,7 @@ async function Dashboard() {
             </div>
 
             <p className="mt-4 text-lg font-semibold leading-tight">{target.name}</p>
-            <p className="text-sm capitalize opacity-90">
+            <p className="text-sm opacity-90">
               {disciplineLabel(target.discipline, target.discipline_label)}, {dayLabel(target.event_date)}
             </p>
 
