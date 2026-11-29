@@ -272,9 +272,11 @@ async function SessionForm({
           className={inputClass}
         />
 
-        <button className="btn btn-primary">
-          Guardar sesión
-        </button>
+        <div className="sticky-actions">
+          <button className="btn btn-primary">
+            Guardar sesión
+          </button>
+        </div>
       </SaveForm>
 
       <Link

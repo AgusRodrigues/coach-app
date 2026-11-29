@@ -118,9 +118,11 @@ export default function NewCompetitionForm({
           Podés cargar también competencias pasadas: después se te pide el resultado.
         </p>
 
-        <button className="btn btn-primary">
-          Guardar competencia
-        </button>
+        <div className="sticky-actions">
+          <button className="btn btn-primary">
+            Guardar competencia
+          </button>
+        </div>
       </form>
     </details>
   )

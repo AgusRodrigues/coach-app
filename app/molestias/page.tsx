@@ -280,9 +280,11 @@ async function MolestiasContent({ searchParams }: { searchParams: Search }) {
             className={inputClass}
           />
 
-          <button className="btn btn-primary">
-            Guardar molestia
-          </button>
+          <div className="sticky-actions">
+            <button className="btn btn-primary">
+              Guardar molestia
+            </button>
+          </div>
         </form>
       </details>
 

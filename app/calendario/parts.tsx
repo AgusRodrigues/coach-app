@@ -320,9 +320,11 @@ export function DayBlock({
                       </div>
                     )}
 
-                    <button className="btn btn-primary">
-                      Guardar cambios
-                    </button>
+                    <div className="sticky-actions">
+                      <button className="btn btn-primary">
+                        Guardar cambios
+                      </button>
+                    </div>
                   </form>
 
                   {ev.series_id && (
@@ -459,9 +461,11 @@ export function NewEventForm({
           className={inputClass}
         />
 
-        <button className="btn btn-primary">
-          Guardar evento
-        </button>
+        <div className="sticky-actions">
+          <button className="btn btn-primary">
+            Guardar evento
+          </button>
+        </div>
       </form>
     </details>
   )

@@ -85,9 +85,12 @@ export default function BottomNav() {
     <nav
       aria-label="Principal"
       className="fixed inset-x-0 bottom-0 z-50 border-t border-neutral-700 bg-neutral-900/90 backdrop-blur"
-      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      style={{
+        paddingBottom: 'env(safe-area-inset-bottom)',
+        height: 'calc(var(--nav-h) + env(safe-area-inset-bottom))',
+      }}
     >
-      <ul className="mx-auto flex max-w-md">
+      <ul className="mx-auto flex h-full max-w-md">
         {TABS.map(({ href, label, Icon, active }) => {
           const isActive = active(pathname)
           return (
@@ -95,7 +98,7 @@ export default function BottomNav() {
               <Link
                 href={href}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${
+                className={`relative flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium ${
                   isActive ? 'text-brand-fg' : 'text-neutral-400'
                 }`}
               >

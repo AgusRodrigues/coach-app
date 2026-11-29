@@ -139,9 +139,11 @@ async function CheckinForm({ searchParams }: { searchParams: Search }) {
           entrenamiento. Si persiste más de unos días, consultá a un profesional.
         </p>
 
-        <button className="btn btn-primary">
-          {row ? 'Actualizar check-in' : 'Guardar check-in'}
-        </button>
+        <div className="sticky-actions">
+          <button className="btn btn-primary">
+            {row ? 'Actualizar check-in' : 'Guardar check-in'}
+          </button>
+        </div>
       </SaveCheckinForm>
     </div>
   )

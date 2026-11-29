@@ -315,6 +315,12 @@ label {
   animation: tab-in 200ms ease-out both;
 }
 
+/* Altura de la barra de navegacion inferior (sin la zona segura del telefono).
+   La usan la barra misma y el boton de guardar fijo, que se apoya justo encima. */
+:root {
+  --nav-h: 4.25rem;
+}
+
 /* =====================================================================
    SISTEMA DE DISEÑO
    Las piezas que se repiten en todas las pantallas viven ACA, en un solo lugar.
@@ -401,6 +407,23 @@ label {
     width: auto;
     padding: 0.625rem 1rem;
     font-size: 0.875rem;
+  }
+
+  /* ---- Boton de guardar fijo ----
+     En un formulario largo, el boton queda pegado justo encima de la barra inferior mientras
+     el formulario esta en pantalla; al llegar al final vuelve a su lugar. El degradado evita
+     que el contenido se vea cortado en seco: toma el color del fondo donde esta apoyado. */
+  .sticky-actions {
+    position: sticky;
+    bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    z-index: 20;
+    padding-block: 0.75rem;
+    background: linear-gradient(to top, var(--fade, var(--bg)) 70%, transparent);
+  }
+
+  /* Dentro de una tarjeta, el fondo es el de la tarjeta */
+  .card {
+    --fade: var(--surface);
   }
 
   /* ---- Avisos (error / confirmacion) ---- */

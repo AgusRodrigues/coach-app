@@ -174,9 +174,11 @@ async function ProfileForm({ searchParams }: { searchParams: Params }) {
         </span>
       </label>
 
-      <button className="btn btn-primary">
-        Guardar ficha
-      </button>
+      <div className="sticky-actions">
+        <button className="btn btn-primary">
+          Guardar ficha
+        </button>
+      </div>
     </form>
   )
 }

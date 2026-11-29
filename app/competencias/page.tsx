@@ -342,9 +342,11 @@ async function CompetenciasContent({ searchParams }: { searchParams: Search }) {
               <form action={saveResult} className="space-y-3">
                 <input type="hidden" name="id" value={c.id} />
                 <ResultFields comp={c} />
-                <button className="btn btn-primary">
-                  Guardar resultado
-                </button>
+                <div className="sticky-actions">
+                  <button className="btn btn-primary">
+                    Guardar resultado
+                  </button>
+                </div>
               </form>
 
               <form action={deleteCompetition}>
@@ -474,9 +476,11 @@ async function CompetenciasContent({ searchParams }: { searchParams: Search }) {
                     <form action={saveResult} className="space-y-3">
                       <input type="hidden" name="id" value={c.id} />
                       <ResultFields comp={c} />
-                      <button className="btn btn-secondary">
-                        Guardar cambios
-                      </button>
+                      <div className="sticky-actions">
+                        <button className="btn btn-secondary">
+                          Guardar cambios
+                        </button>
+                      </div>
                     </form>
 
                     <form action={deleteCompetition}>
