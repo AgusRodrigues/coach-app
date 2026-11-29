@@ -37,7 +37,7 @@ export const KINDS: Record<string, { label: string; badge: string; dot: string }
     dot: 'bg-neutral-500',
   },
   competition: { label: 'Competencia', badge: 'bg-amber-900 text-amber-200', dot: 'bg-gold' },
-  other: { label: 'Otro', badge: 'bg-violet-900 text-violet-200', dot: 'bg-neutral-400' },
+  other: { label: 'Otro', badge: 'bg-violet-900 text-violet-200', dot: 'bg-violet-200' },
 }
 
 const inputClass =

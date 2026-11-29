@@ -154,6 +154,14 @@
     outline: 2px solid var(--brand-fg);
     outline-offset: 2px;
   }
+
+  /* Texto de ayuda de los campos. El de fabrica es el color del texto al 50%, que en tema claro
+     queda en 3.3:1 (el minimo para texto es 4.5:1). Con el gris de apoyo de la marca llega a
+     4.5:1 en claro y se mantiene igual en oscuro. */
+  ::placeholder {
+    color: var(--fg-subtle);
+    opacity: 1;
+  }
 }
 
 @layer components {
